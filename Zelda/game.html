@@ -130,6 +130,18 @@ canvas { display: block; background: #87CEEB; }
 }
 @media (max-width: 800px) {
   #mobileControls { display: block; }
+  #gameContainer { width: 100vw; max-width: 100vw; }
+  canvas { width: 100% !important; height: auto !important; }
+  #ui { font-size: 11px; }
+  .ui-box { padding: 4px 8px; font-size: 11px; }
+  .touch-btn { width: 54px; height: 54px; font-size: 22px; }
+  #overlay h1 { font-size: 28px; }
+  #overlay h2 { font-size: 16px; }
+  #overlay .controls { font-size: 11px; }
+  #overlay .start-btn { font-size: 18px; }
+}
+@media (max-width: 500px) {
+  .touch-btn { width: 50px; height: 50px; font-size: 20px; }
 }
 
 /* === MOBILE-FRIENDLY ADDITIONS === */
@@ -183,13 +195,14 @@ canvas {
   <div id="mobileControls">
     <div class="touch-row">
       <div style="display:flex;gap:8px;">
-        <button class="touch-btn" id="btnLeft">&#9664;</button>
-        <button class="touch-btn" id="btnRight">&#9654;</button>
+        <button class="touch-btn" id="btnLeft">◀</button>
+        <button class="touch-btn" id="btnRight">▶</button>
       </div>
       <div style="display:flex;gap:8px;">
-        <button class="touch-btn" id="btnAttack">&#9876;</button>
-        <button class="touch-btn" id="btnDash">&#128168;</button>
-        <button class="touch-btn" id="btnJump">&#9650;</button>
+        <button class="touch-btn" id="btnAttack" style="background:rgba(170,255,255,0.2);border-color:rgba(170,255,255,0.4)">⚔</button>
+        <button class="touch-btn" id="btnDash" style="background:rgba(68,136,255,0.2);border-color:rgba(68,136,255,0.4)">💨</button>
+        <button class="touch-btn" id="btnShield" style="background:rgba(68,136,255,0.2);border-color:rgba(68,136,255,0.4)">🛡</button>
+        <button class="touch-btn" id="btnJump" style="background:rgba(255,215,0,0.2);border-color:rgba(255,215,0,0.4)">▲</button>
       </div>
     </div>
   </div>
@@ -422,7 +435,7 @@ window.addEventListener('keydown', e => { keys[e.code] = true; e.preventDefault(
 window.addEventListener('keyup', e => { keys[e.code] = false; e.preventDefault(); });
 
 // Touch controls
-const touchState = { left: false, right: false, jump: false, attack: false, dash: false };
+const touchState = { left: false, right: false, jump: false, attack: false, dash: false, shield: false };
 function setupTouch(id, key) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -434,6 +447,12 @@ setupTouch('btnRight', 'right');
 setupTouch('btnJump', 'jump');
 setupTouch('btnAttack', 'attack');
 setupTouch('btnDash', 'dash');
+setupTouch('btnShield', 'shield');
+
+// Also show mobile controls on touch-capable devices even if wider screen
+if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+  document.getElementById('mobileControls').style.display = 'block';
+}
 
 function isDown(action) {
   switch(action) {
@@ -443,7 +462,7 @@ function isDown(action) {
     case 'down': return keys['ArrowDown'] || keys['KeyS'];
     case 'attack': return keys['KeyZ'] || keys['KeyJ'] || touchState.attack;
     case 'dash': return keys['KeyX'] || keys['KeyK'] || touchState.dash;
-    case 'shield': return keys['KeyC'] || keys['KeyL'];
+    case 'shield': return keys['KeyC'] || keys['KeyL'] || touchState.shield;
     case 'sprint': return keys['ShiftLeft'] || keys['ShiftRight'];
   }
 }
@@ -2502,10 +2521,27 @@ window.addEventListener('keydown', e => {
   }
 });
 
-// Touch start for overlay
-document.getElementById('overlay').addEventListener('click', startGame);
-document.getElementById('overlay').addEventListener('touchstart', startGame);
-canvas.addEventListener('click', () => {
+// Touch start for overlay — use touchend to prevent double-fire
+document.getElementById('overlay').addEventListener('click', function(e) {
+  e.preventDefault();
+  startGame();
+});
+document.getElementById('overlay').addEventListener('touchend', function(e) {
+  e.preventDefault();
+  startGame();
+});
+// Make canvas responsive on mobile
+function resizeCanvas() {
+  var container = document.getElementById('gameContainer');
+  var w = Math.min(960, window.innerWidth);
+  var ratio = CONFIG.HEIGHT / CONFIG.WIDTH;
+  container.style.width = w + 'px';
+  // Canvas internal resolution stays at 960x540 but display scales
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+canvas.addEventListener('click', function() {
   if (gameState === 'gameover') startGame();
   if (gameState === 'victory') {
     level++;
@@ -2515,65 +2551,24 @@ canvas.addEventListener('click', () => {
     gameState = 'playing';
   }
 });
+canvas.addEventListener('touchend', function(e) {
+  // Only handle tap-to-restart if NOT pressing a control button
+  if (e.target === canvas || e.target.id === 'game') {
+    if (gameState === 'gameover') { e.preventDefault(); startGame(); }
+    if (gameState === 'victory') {
+      e.preventDefault();
+      level++;
+      lastCheckpoint = null;
+      generateLevel(level);
+      resetPlayer();
+      gameState = 'playing';
+    }
+  }
+});
 
 // Start loop
 gameLoop();
 </script>
-<script>
-/* === MOBILE CANVAS RESIZE === */
-(function() {
-  function resizeAllCanvases() {
-    var canvases = document.querySelectorAll('canvas');
-    canvases.forEach(function(c) {
-      if (c.id === 'minimap-canvas' || c.id === 'minimap' || c.id === 'particles' || c.id === 'sim-canvas' || c.id === 'journalCanvas') return;
-      if (c.getAttribute('data-no-resize')) return;
-      var parent = c.parentElement;
-      if (parent && parent.tagName !== 'BODY' && parent.id !== 'ui-overlay') return;
-      if (c.style.width && c.style.width !== '100%' && !c.style.width.includes('vw')) {
-        // Only resize game canvases that fill viewport
-        if (c.width > 400 || !c.width) {
-          c.width = window.innerWidth;
-          c.height = window.innerHeight;
-        }
-      }
-    });
-  }
-  // Don't auto-resize - games handle their own canvas sizing
-  // Just add touch support
-  
-  // Add touch-to-mouse event translation for canvases
-  document.querySelectorAll('canvas').forEach(function(canvas) {
-    canvas.addEventListener('touchstart', function(e) {
-      if (e.target.tagName === 'CANVAS') {
-        var touch = e.touches[0];
-        var mouseEvent = new MouseEvent('mousedown', {
-          clientX: touch.clientX, clientY: touch.clientY,
-          bubbles: true
-        });
-        e.target.dispatchEvent(mouseEvent);
-      }
-    }, {passive: false});
-    
-    canvas.addEventListener('touchmove', function(e) {
-      if (e.target.tagName === 'CANVAS') {
-        e.preventDefault();
-        var touch = e.touches[0];
-        var mouseEvent = new MouseEvent('mousemove', {
-          clientX: touch.clientX, clientY: touch.clientY,
-          bubbles: true
-        });
-        e.target.dispatchEvent(mouseEvent);
-      }
-    }, {passive: false});
-    
-    canvas.addEventListener('touchend', function(e) {
-      if (e.target.tagName === 'CANVAS') {
-        var mouseEvent = new MouseEvent('mouseup', { bubbles: true });
-        e.target.dispatchEvent(mouseEvent);
-      }
-    }, {passive: false});
-  });
-})();
-/* === END MOBILE CANVAS === */</script>
+<!-- Mobile canvas resize script removed - Zelda uses its own touch controls -->
 </body>
 </html>

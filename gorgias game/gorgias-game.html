@@ -641,5 +641,81 @@ function setupTooltips(){
   });
 }
 </script>
+<script>
+/* === MOBILE TOUCH FIX === */
+(function(){
+  // Fix: On mobile, onclick on <div> elements often fails to fire.
+  // The .select-card divs use onclick="selectChar(...)" which doesn't reliably
+  // fire on iOS Safari. We add touchend handlers that call the functions directly.
+  var tStart=null;
+  document.addEventListener('touchstart',function(e){
+    tStart={x:e.touches[0].clientX,y:e.touches[0].clientY};
+  },{passive:true});
+
+  document.addEventListener('touchend',function(e){
+    // Ignore if it was a drag/scroll
+    if(tStart){
+      var dx=e.changedTouches[0].clientX-tStart.x;
+      var dy=e.changedTouches[0].clientY-tStart.y;
+      if(Math.abs(dx)>10||Math.abs(dy)>10)return;
+    }
+    var t=e.target;
+
+    // Fix select-card taps
+    var card=t.closest('.select-card');
+    if(card){
+      e.preventDefault();
+      if(card.id==='card-socrates')selectChar('socrates');
+      else if(card.id==='card-callicles')selectChar('callicles');
+      return;
+    }
+
+    // Fix buttons with onclick attributes (start, go, replay)
+    var btn=t.closest('.start-btn,.go-btn,.replay-btn');
+    if(btn){
+      e.preventDefault();
+      btn.click();
+      return;
+    }
+
+    // Fix choice buttons (dynamically created with addEventListener)
+    var choice=t.closest('.choice-btn:not(.disabled)');
+    if(choice){
+      e.preventDefault();
+      choice.click();
+      return;
+    }
+
+    // Fix next button
+    var next=t.closest('.next-btn');
+    if(next){
+      e.preventDefault();
+      next.click();
+      return;
+    }
+
+    // Tooltip tap-to-toggle on mobile (mouseenter/mouseleave don't work)
+    var concept=t.closest('.concept');
+    var tip=document.getElementById('tooltip');
+    if(concept&&tip){
+      e.preventDefault();
+      if(tip.classList.contains('active')&&tip._src===concept){
+        tip.classList.remove('active');tip._src=null;
+      }else{
+        tip.textContent=concept.dataset.tip;
+        tip.classList.add('active');tip._src=concept;
+        var r=concept.getBoundingClientRect();
+        tip.style.left=Math.min(r.left,window.innerWidth-300)+'px';
+        tip.style.top=(r.bottom+8)+'px';
+      }
+      return;
+    }
+    // Dismiss tooltip on tap elsewhere
+    if(tip&&!t.closest('.tooltip')){
+      tip.classList.remove('active');tip._src=null;
+    }
+  });
+})();
+</script>
 </body>
 </html>

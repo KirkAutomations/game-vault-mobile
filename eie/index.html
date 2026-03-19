@@ -2553,6 +2553,103 @@ function startCheatCodeKitchen() {
 })();
 
 // ============================================================
+// MOBILE TOUCH FIX
+// ============================================================
+(function(){
+  // On mobile, onclick on buttons sometimes fails to fire due to
+  // touch-action CSS rules interfering. Add explicit touchend handlers.
+  var tStart=null;
+  document.addEventListener('touchstart',function(e){
+    tStart={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()};
+  },{passive:true});
+
+  document.addEventListener('touchend',function(e){
+    // Ignore drags
+    if(tStart){
+      var dx=e.changedTouches[0].clientX-tStart.x;
+      var dy=e.changedTouches[0].clientY-tStart.y;
+      if(Math.abs(dx)>10||Math.abs(dy)>10)return;
+    }
+    var t=e.target;
+
+    // Fix "Play Now" / start button
+    var btn=t.closest('.start-btn');
+    if(btn){
+      e.preventDefault();
+      startGame();
+      return;
+    }
+
+    // Fix game cards (hub screen)
+    var card=t.closest('.game-card');
+    if(card&&card.onclick){
+      e.preventDefault();
+      card.onclick();
+      return;
+    }
+
+    // Fix option buttons
+    var opt=t.closest('.option-btn:not(:disabled)');
+    if(opt&&opt.onclick){
+      e.preventDefault();
+      opt.onclick();
+      return;
+    }
+
+    // Fix speed buttons
+    var spd=t.closest('.speed-btn:not(:disabled)');
+    if(spd&&spd.onclick){
+      e.preventDefault();
+      spd.onclick();
+      return;
+    }
+
+    // Fix sort items (for drag games, ensure taps register)
+    // These games need special mobile handling already added
+
+    // Fix all other buttons (next-btn, back-btn, play-again-btn, etc.)
+    var anyBtn=t.closest('.next-btn,.back-btn,.play-again-btn,button');
+    if(anyBtn){
+      e.preventDefault();
+      anyBtn.click();
+      return;
+    }
+
+    // Fix shop items
+    var shop=t.closest('.shop-item:not([style*="pointer-events:none"])');
+    if(shop&&shop.onclick){
+      e.preventDefault();
+      shop.onclick();
+      return;
+    }
+
+    // Fix match cards
+    var match=t.closest('.match-card:not(.matched)');
+    if(match&&match.onclick){
+      e.preventDefault();
+      match.onclick();
+      return;
+    }
+
+    // Fix whack holes
+    var hole=t.closest('.whack-hole');
+    if(hole&&hole.onclick){
+      e.preventDefault();
+      hole.onclick();
+      return;
+    }
+
+    // Fix plate foods (remove from plate)
+    var plf=t.closest('.plate-food');
+    if(plf&&plf.onclick){
+      e.preventDefault();
+      plf.onclick();
+      return;
+    }
+  });
+})();
+
+// ============================================================
 // BOOT
 // ============================================================
 init();

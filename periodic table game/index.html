@@ -140,6 +140,28 @@ canvas {
         <div id="uiOverlay"></div>
     </div>
 
+    <!-- Mobile Controls Overlay -->
+    <div id="mobileDpad" style="display:none;position:fixed;bottom:15px;left:15px;z-index:20;pointer-events:auto;">
+      <div style="display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:48px 48px 48px;gap:2px;">
+        <div></div>
+        <button class="mpad" data-key="KeyW" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:8px;color:#aaa;font-size:18px;display:flex;align-items:center;justify-content:center;touch-action:none;min-height:48px;">▲</button>
+        <div></div>
+        <button class="mpad" data-key="KeyA" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:8px;color:#aaa;font-size:18px;display:flex;align-items:center;justify-content:center;touch-action:none;min-height:48px;">◀</button>
+        <div></div>
+        <button class="mpad" data-key="KeyD" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:8px;color:#aaa;font-size:18px;display:flex;align-items:center;justify-content:center;touch-action:none;min-height:48px;">▶</button>
+        <div></div>
+        <button class="mpad" data-key="KeyS" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:8px;color:#aaa;font-size:18px;display:flex;align-items:center;justify-content:center;touch-action:none;min-height:48px;">▼</button>
+        <div></div>
+      </div>
+    </div>
+    <div id="mobileActions" style="display:none;position:fixed;bottom:15px;right:15px;z-index:20;pointer-events:auto;">
+      <div style="display:grid;grid-template-columns:50px 50px;grid-template-rows:50px 50px;gap:4px;">
+        <button class="mact" data-key="KeyI" style="background:rgba(68,170,255,0.15);border:2px solid rgba(68,170,255,0.4);border-radius:50%;color:#4af;font-size:9px;display:flex;align-items:center;justify-content:center;touch-action:none;min-height:50px;font-family:monospace;">INV</button>
+        <button class="mact" data-key="KeyP" style="background:rgba(68,170,255,0.15);border:2px solid rgba(68,170,255,0.4);border-radius:50%;color:#4af;font-size:9px;display:flex;align-items:center;justify-content:center;touch-action:none;min-height:50px;font-family:monospace;">TABLE</button>
+        <button class="mact" data-key="KeyU" style="background:rgba(68,170,255,0.15);border:2px solid rgba(68,170,255,0.4);border-radius:50%;color:#4af;font-size:9px;display:flex;align-items:center;justify-content:center;touch-action:none;min-height:50px;font-family:monospace;">LAB</button>
+        <button class="mact" data-key="Escape" style="background:rgba(255,68,68,0.15);border:2px solid rgba(255,68,68,0.4);border-radius:50%;color:#f44;font-size:9px;display:flex;align-items:center;justify-content:center;touch-action:none;min-height:50px;font-family:monospace;">MENU</button>
+      </div>
+    </div>
     <script src="elements.js"></script>
     <script src="sprites.js"></script>
     <script src="engine.js"></script>
@@ -149,6 +171,45 @@ canvas {
     <script src="minigames.js"></script>
     <script src="ui.js"></script>
     <script src="main.js"></script>
+<script>
+/* === MOBILE CONTROLS FOR PERIODIC TABLE GAME === */
+(function(){
+  // Show mobile controls on touch devices
+  if('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+    document.getElementById('mobileDpad').style.display = 'block';
+    document.getElementById('mobileActions').style.display = 'block';
+  }
+
+  // D-pad: hold to simulate keydown, release to simulate keyup
+  document.querySelectorAll('.mpad').forEach(function(btn){
+    var key = btn.dataset.key;
+    btn.addEventListener('touchstart', function(e){
+      e.preventDefault();
+      Engine.keys[key] = true;
+      // Also trigger justPressed for one-shot actions
+      Engine.keysJustPressed[key] = true;
+    });
+    btn.addEventListener('touchend', function(e){
+      e.preventDefault();
+      Engine.keys[key] = false;
+    });
+    btn.addEventListener('touchcancel', function(e){
+      Engine.keys[key] = false;
+    });
+  });
+
+  // Action buttons: tap to trigger keysJustPressed (one-shot)
+  document.querySelectorAll('.mact').forEach(function(btn){
+    var key = btn.dataset.key;
+    btn.addEventListener('touchstart', function(e){
+      e.preventDefault();
+      Engine.keysJustPressed[key] = true;
+      Engine.keys[key] = true;
+      setTimeout(function(){ Engine.keys[key] = false; }, 100);
+    });
+  });
+})();
+</script>
 <script>
 /* === MOBILE CANVAS RESIZE === */
 (function() {

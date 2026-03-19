@@ -1280,5 +1280,39 @@ window.addEventListener('keydown', e => {
   });
 })();
 /* === END MOBILE CANVAS === */</script>
+<script>
+/* === MOBILE TOUCH FIX FOR MENUS === */
+(function(){
+  var tStart=null;
+  document.addEventListener('touchstart',function(e){
+    tStart={x:e.touches[0].clientX,y:e.touches[0].clientY};
+  },{passive:true});
+  document.addEventListener('touchend',function(e){
+    if(tStart){
+      var dx=e.changedTouches[0].clientX-tStart.x;
+      var dy=e.changedTouches[0].clientY-tStart.y;
+      if(Math.abs(dx)>10||Math.abs(dy)>10)return;
+    }
+    var t=e.target;
+    // Element select buttons
+    var eb=t.closest('.elem-btn');
+    if(eb&&eb.onclick){e.preventDefault();eb.onclick();return;}
+    // Start button
+    var sb=t.closest('#start-btn');
+    if(sb){e.preventDefault();startGame();return;}
+    // Popup close buttons
+    var btn=t.closest('button');
+    if(btn&&btn.onclick){e.preventDefault();btn.onclick();return;}
+    if(btn){e.preventDefault();btn.click();return;}
+  });
+  // Force show mobile controls on touch devices
+  if('ontouchstart' in window||navigator.maxTouchPoints>0){
+    var dp=document.getElementById('mobile-dpad');
+    var ma=document.getElementById('mobile-actions');
+    if(dp)dp.style.display='grid';
+    if(ma)ma.style.display='grid';
+  }
+})();
+</script>
 </body>
 </html>
