@@ -1,0 +1,2081 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>The Peloponnesian War - A Real-Time Strategy Game</title>
+<style>
+/* ========== BASE STYLES ========== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    background: #1a1410;
+    color: #d4c5a0;
+    font-family: Georgia, 'Times New Roman', serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    user-select: none;
+}
+
+/* ========== TITLE SCREEN ========== */
+#title-screen {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, #0a0806 0%, #1a1410 30%, #2a1f15 60%, #1a1410 100%);
+    z-index: 1000;
+    transition: opacity 0.8s;
+}
+#title-screen.hidden { opacity: 0; pointer-events: none; }
+
+.title-decoration {
+    width: 400px; height: 2px;
+    background: linear-gradient(90deg, transparent, #c9a84c, transparent);
+    margin: 15px 0;
+}
+
+#title-screen h1 {
+    font-size: 2.8em;
+    color: #c9a84c;
+    text-align: center;
+    text-shadow: 0 0 30px rgba(201,168,76,0.3);
+    letter-spacing: 4px;
+}
+
+#title-screen h2 {
+    font-size: 1.1em;
+    color: #8a7a5a;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    margin-top: 5px;
+}
+
+.title-quote {
+    max-width: 600px;
+    text-align: center;
+    font-style: italic;
+    color: #8a7a5a;
+    line-height: 1.6;
+    margin: 25px 0;
+    font-size: 1.05em;
+}
+
+.title-quote .attribution {
+    display: block;
+    margin-top: 8px;
+    color: #6a5a3a;
+    font-style: normal;
+    font-size: 0.9em;
+}
+
+/* ========== FACTION SELECT ========== */
+.faction-select {
+    display: flex; gap: 30px; margin-top: 25px;
+}
+
+.faction-btn {
+    width: 220px; padding: 20px;
+    background: linear-gradient(180deg, #2a2218 0%, #1a1510 100%);
+    border: 2px solid #5a4a2a;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: center;
+}
+.faction-btn:hover {
+    border-color: #c9a84c;
+    background: linear-gradient(180deg, #3a3228 0%, #2a2018 100%);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(201,168,76,0.2);
+}
+
+.faction-btn h3 {
+    font-size: 1.4em;
+    color: #c9a84c;
+    margin-bottom: 8px;
+}
+
+.faction-btn .faction-icon { font-size: 2.5em; margin-bottom: 10px; }
+.faction-btn p { font-size: 0.9em; color: #8a7a5a; line-height: 1.4; }
+.faction-btn .strength { margin-top: 10px; font-size: 0.85em; color: #6a9a6a; }
+
+/* ========== GAME CONTAINER ========== */
+#game-container {
+    display: none;
+    width: 100vw; height: 100vh;
+    position: relative;
+}
+#game-container.active { display: block; }
+
+#game-canvas {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    cursor: default;
+}
+
+/* ========== TOP BAR ========== */
+#top-bar {
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 48px;
+    background: linear-gradient(180deg, rgba(20,16,10,0.97) 0%, rgba(20,16,10,0.85) 100%);
+    border-bottom: 1px solid #3a2a1a;
+    display: flex; align-items: center;
+    padding: 0 15px;
+    z-index: 100;
+    gap: 15px;
+    font-size: 14px;
+}
+
+.resource-item {
+    display: flex; align-items: center; gap: 5px;
+}
+.resource-item .icon { font-size: 1.1em; }
+.resource-item .value { color: #c9a84c; font-weight: 700; min-width: 35px; }
+.resource-item .rate { color: #6a9a6a; font-size: 0.85em; }
+
+.top-bar-divider { width: 1px; height: 28px; background: #3a2a1a; }
+
+.top-btn {
+    background: none; border: 1px solid #3a2a1a;
+    color: #8a7a5a; padding: 4px 10px;
+    font-size: 0.85em; cursor: pointer; border-radius: 4px;
+    font-family: inherit;
+}
+.top-btn:hover { border-color: #c9a84c; color: #c9a84c; }
+.top-btn.active-btn { border-color: #c9a84c; color: #c9a84c; background: rgba(201,168,76,0.1); }
+
+#leader-ability-btn {
+    background: linear-gradient(180deg, #4a3a1a, #3a2a10);
+    border: 1px solid #c9a84c; color: #c9a84c;
+    padding: 3px 10px; border-radius: 4px;
+    font-size: 0.8em; cursor: pointer;
+    font-family: inherit;
+}
+#leader-ability-btn:hover { background: linear-gradient(180deg, #5a4a2a, #4a3a1a); }
+#leader-ability-btn.cooldown { opacity: 0.4; cursor: not-allowed; border-color: #5a4a2a; }
+
+#year-display { color: #c9a84c; font-size: 1em; margin-left: auto; }
+
+/* ========== BOTTOM PANEL ========== */
+#bottom-panel {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 160px;
+    background: linear-gradient(0deg, rgba(20,16,10,0.97) 0%, rgba(20,16,10,0.9) 100%);
+    border-top: 1px solid #3a2a1a;
+    display: flex;
+    z-index: 100;
+    padding: 10px 15px;
+    gap: 15px;
+}
+
+/* Selection Info */
+#selection-panel {
+    width: 280px;
+    border-right: 1px solid #3a2a1a;
+    padding-right: 15px;
+    overflow-y: auto;
+}
+#selection-panel h3 {
+    color: #c9a84c; font-size: 1em;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #2a2018;
+    padding-bottom: 4px;
+}
+.sel-row { display: flex; justify-content: space-between; font-size: 0.85em; margin: 2px 0; color: #8a7a5a; }
+.sel-row .sel-label { color: #6a5a3a; }
+.sel-row .sel-val { color: #a89a7a; }
+#sel-help { font-size: 0.82em; color: #5a4a3a; margin-top: 6px; line-height: 1.4; font-style: italic; }
+
+/* Action Buttons */
+#action-panel {
+    flex: 1;
+    display: flex; flex-wrap: wrap; gap: 6px;
+    align-content: flex-start;
+    padding: 0 10px;
+    overflow-y: auto;
+}
+
+.action-btn {
+    height: 52px; min-width: 90px; padding: 6px 10px;
+    background: linear-gradient(180deg, #2a2218, #1a1510);
+    border: 1px solid #3a2a1a;
+    border-radius: 4px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 0.78em; color: #8a7a5a;
+    font-family: inherit;
+    transition: all 0.15s;
+    text-align: center;
+}
+.action-btn:hover {
+    border-color: #c9a84c; color: #c9a84c;
+    background: linear-gradient(180deg, #3a3228, #2a2018);
+}
+.action-btn .btn-icon { font-size: 1.4em; margin-bottom: 2px; }
+.action-btn .btn-cost { font-size: 0.7em; color: #5a4a3a; }
+.action-btn.disabled { opacity: 0.3; cursor: not-allowed; pointer-events: none; }
+.action-btn.move-btn { border-color: #4a5a3a; }
+.action-btn.move-btn:hover { border-color: #8aba6a; color: #8aba6a; }
+.action-btn.attack-btn { border-color: #5a3a3a; }
+.action-btn.attack-btn:hover { border-color: #ba6a6a; color: #ba6a6a; }
+
+/* Minimap */
+#minimap-container {
+    width: 200px; height: 140px;
+    border: 1px solid #3a2a1a;
+    border-radius: 4px;
+    overflow: hidden;
+}
+#minimap-canvas { width: 100%; height: 100%; }
+
+/* ========== RIGHT PANEL (Diplomacy) ========== */
+#right-panel {
+    position: absolute; top: 53px; right: 0;
+    width: 0; overflow: hidden;
+    height: calc(100vh - 213px);
+    background: rgba(20,16,10,0.97);
+    border-left: 1px solid #3a2a1a;
+    z-index: 100;
+    transition: width 0.3s;
+}
+#right-panel.open { width: 300px; }
+
+#right-panel-header {
+    padding: 10px 15px;
+    border-bottom: 1px solid #3a2a1a;
+    display: flex; justify-content: space-between; align-items: center;
+}
+#right-panel-header h3 { color: #c9a84c; font-size: 1em; }
+.close-btn { background: none; border: none; color: #8a7a5a; font-size: 1.2em; cursor: pointer; }
+
+#right-panel-content {
+    padding: 10px 15px;
+    overflow-y: auto;
+    height: calc(100% - 45px);
+}
+
+.diplo-city {
+    padding: 8px; margin-bottom: 8px;
+    background: rgba(40,30,20,0.5);
+    border: 1px solid #2a2018;
+    border-radius: 4px;
+}
+.diplo-city h4 { font-size: 0.95em; margin-bottom: 4px; }
+.diplo-city .diplo-status { font-size: 0.82em; margin-bottom: 6px; }
+.diplo-status.ally { color: #6a9a6a; }
+.diplo-status.neutral { color: #8a7a5a; }
+.diplo-status.enemy { color: #9a4a4a; }
+
+.diplo-action-btn {
+    background: none; border: 1px solid #3a2a1a;
+    color: #8a7a5a; padding: 4px 10px;
+    font-size: 0.8em; cursor: pointer;
+    border-radius: 3px; margin-right: 4px;
+    font-family: inherit;
+}
+.diplo-action-btn:hover { border-color: #c9a84c; color: #c9a84c; }
+
+/* ========== EVENT OVERLAY ========== */
+#event-overlay {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 520px;
+    background: linear-gradient(180deg, #2a2218, #1a1410);
+    border: 2px solid #c9a84c;
+    border-radius: 8px;
+    padding: 25px;
+    z-index: 500;
+    display: none;
+    text-align: center;
+    box-shadow: 0 0 80px rgba(0,0,0,0.9);
+}
+#event-overlay.active { display: block; }
+
+#event-overlay h2 { color: #c9a84c; font-size: 1.3em; margin-bottom: 10px; }
+#event-overlay .event-text { font-size: 0.95em; line-height: 1.6; color: #a89a7a; margin-bottom: 15px; }
+#event-overlay .event-quote {
+    font-style: italic; color: #c9a84c;
+    border-left: 2px solid #5a4a2a;
+    padding-left: 15px; margin: 15px 0;
+    text-align: left; line-height: 1.5;
+}
+#event-overlay .event-quote .attribution {
+    display: block; margin-top: 5px;
+    font-style: normal; color: #6a5a3a; font-size: 0.85em;
+}
+.event-insight {
+    background: rgba(60,80,60,0.2);
+    border: 1px solid #4a6a4a;
+    border-radius: 4px;
+    padding: 10px; margin: 10px 0;
+    font-size: 0.85em; color: #8aaa8a;
+    text-align: left;
+}
+.event-insight strong { color: #6a9a6a; }
+
+#event-overlay .event-choices {
+    display: flex; gap: 10px; justify-content: center;
+    margin-top: 15px; flex-wrap: wrap;
+}
+.event-choice-btn {
+    padding: 10px 18px;
+    background: linear-gradient(180deg, #3a3228, #2a2018);
+    border: 1px solid #5a4a2a;
+    color: #c9a84c;
+    font-size: 0.9em; cursor: pointer;
+    border-radius: 4px; transition: all 0.2s;
+    font-family: inherit;
+    line-height: 1.3;
+}
+.event-choice-btn:hover {
+    border-color: #c9a84c;
+    background: linear-gradient(180deg, #4a4238, #3a3028);
+}
+
+/* ========== TOAST NOTIFICATIONS ========== */
+#toast-container {
+    position: absolute;
+    top: 58px; right: 10px;
+    z-index: 200;
+    display: flex; flex-direction: column; gap: 8px;
+    pointer-events: none;
+}
+
+.toast {
+    width: 340px;
+    padding: 10px 14px;
+    background: rgba(30,24,16,0.95);
+    border: 1px solid #3a2a1a;
+    border-left: 3px solid #c9a84c;
+    border-radius: 4px;
+    animation: toastIn 0.3s ease-out;
+    font-size: 0.85em;
+    line-height: 1.4;
+}
+.toast.quote-toast { border-left-color: #8a7acc; }
+.toast.war-toast { border-left-color: #9a4a4a; }
+.toast.diplo-toast { border-left-color: #6a9a6a; }
+
+.toast-title { font-size: 0.85em; color: #c9a84c; margin-bottom: 3px; }
+
+@keyframes toastIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+/* ========== HELP BAR ========== */
+#help-bar {
+    position: absolute;
+    bottom: 165px; left: 0; right: 0;
+    height: 26px;
+    background: rgba(15,12,8,0.9);
+    border-top: 1px solid #2a2018;
+    display: flex; align-items: center;
+    padding: 0 15px;
+    z-index: 100;
+    font-size: 0.78em;
+    color: #5a4a3a;
+    gap: 20px;
+}
+.help-key {
+    background: #2a2218;
+    border: 1px solid #3a2a1a;
+    padding: 1px 6px;
+    border-radius: 3px;
+    color: #8a7a5a;
+    font-size: 0.9em;
+}
+
+/* ========== TOOLTIP ========== */
+.tooltip {
+    position: absolute;
+    background: rgba(20,16,10,0.97);
+    border: 1px solid #5a4a2a;
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-size: 0.85em;
+    color: #a89a7a;
+    max-width: 280px;
+    z-index: 300;
+    pointer-events: none;
+    display: none;
+    line-height: 1.4;
+}
+
+/* ========== END SCREEN ========== */
+#end-screen {
+    position: absolute; inset: 0;
+    display: none; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: rgba(10,8,6,0.95);
+    z-index: 1000;
+}
+#end-screen.active { display: flex; }
+#end-screen h1 { font-size: 3em; margin-bottom: 15px; }
+#end-screen.victory h1 { color: #c9a84c; }
+#end-screen.defeat h1 { color: #9a4a4a; }
+#end-screen .end-text { font-size: 1.1em; color: #8a7a5a; text-align: center; max-width: 500px; line-height: 1.6; margin-bottom: 25px; }
+#play-again-btn {
+    padding: 12px 30px;
+    background: linear-gradient(180deg, #3a3228, #2a2018);
+    border: 2px solid #c9a84c; color: #c9a84c;
+    font-size: 1.1em; cursor: pointer; border-radius: 6px;
+    font-family: inherit;
+}
+#play-again-btn:hover { background: linear-gradient(180deg, #4a4238, #3a3028); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #1a1410; }
+::-webkit-scrollbar-thumb { background: #3a2a1a; border-radius: 3px; }
+
+/* === MOBILE-FRIENDLY ADDITIONS === */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { 
+  overflow-x: hidden; 
+  -webkit-tap-highlight-color: rgba(0,0,0,0.1);
+  touch-action: manipulation;
+}
+button, input, select, textarea, a, [onclick] {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+button, .btn, [onclick] {
+  cursor: pointer;
+  -webkit-tap-highlight-color: rgba(0,0,0,0.1);
+}
+canvas {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+@media (max-width: 768px) {
+  body { font-size: 14px; }
+  button, input, select, textarea { font-size: 16px; }
+}
+/* === END MOBILE ADDITIONS === */
+</style>
+</head>
+<body>
+
+<!-- TITLE SCREEN -->
+<div id="title-screen">
+    <div class="title-decoration"></div>
+    <h1>THE PELOPONNESIAN WAR</h1>
+    <h2>431 &mdash; 404 BC</h2>
+    <div class="title-decoration"></div>
+    <p class="title-quote">
+        "The strong do what they can and the weak suffer what they must."
+        <span class="attribution">&mdash; Thucydides, The Melian Dialogue</span>
+    </p>
+    <div class="faction-select">
+        <div class="faction-btn" onclick="startGame('athens')">
+            <div class="faction-icon">🦉</div>
+            <h3>ATHENS</h3>
+            <p>Thalassocracy of the Aegean. Master of trade, culture, and naval warfare.</p>
+            <p class="strength">+ Naval Power &bull; + Gold Income &bull; + Diplomacy</p>
+        </div>
+        <div class="faction-btn" onclick="startGame('sparta')">
+            <div class="faction-icon">🛡️</div>
+            <h3>SPARTA</h3>
+            <p>The supreme land power. Unmatched discipline and military prowess.</p>
+            <p class="strength">+ Land Combat &bull; + Manpower &bull; + Morale</p>
+        </div>
+    </div>
+</div>
+
+<!-- GAME CONTAINER -->
+<div id="game-container">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Top Bar -->
+    <div id="top-bar">
+        <div class="resource-item">
+            <span class="icon">🪙</span>
+            <span class="value" id="res-gold">500</span>
+            <span class="rate" id="rate-gold">(+10)</span>
+        </div>
+        <div class="resource-item">
+            <span class="icon">🌾</span>
+            <span class="value" id="res-food">300</span>
+            <span class="rate" id="rate-food">(+8)</span>
+        </div>
+        <div class="resource-item">
+            <span class="icon">⚔️</span>
+            <span class="value" id="res-manpower">200</span>
+            <span class="rate" id="rate-manpower">(+5)</span>
+        </div>
+        <div class="top-bar-divider"></div>
+        <span id="leader-name" style="color:#c9a84c;font-size:0.9em">Pericles</span>
+        <button id="leader-ability-btn" onclick="useLeaderAbility()">Ability</button>
+        <div class="top-bar-divider"></div>
+        <button class="top-btn" id="pause-btn" onclick="togglePause()">⏸ Pause</button>
+        <button class="top-btn" onclick="cycleSpeed()" id="speed-btn">1x</button>
+        <button class="top-btn" id="diplo-btn" onclick="toggleDiplomacy()">📜 Diplomacy</button>
+        <span id="year-display">431 BC</span>
+    </div>
+
+    <!-- Help Bar -->
+    <div id="help-bar">
+        <span><span class="help-key">Left Click</span> Select city/unit</span>
+        <span><span class="help-key">Right Click</span> Move unit / Pan map</span>
+        <span><span class="help-key">Scroll</span> Zoom</span>
+        <span><span class="help-key">Space</span> Pause</span>
+        <span><span class="help-key">D</span> Diplomacy</span>
+    </div>
+
+    <!-- Bottom Panel -->
+    <div id="bottom-panel">
+        <div id="selection-panel">
+            <h3 id="sel-title">No Selection</h3>
+            <div id="sel-info">
+                <div id="sel-help" style="color:#5a4a3a;font-style:italic">Left-click a city to select it, then build units from the action panel.</div>
+            </div>
+        </div>
+        <div id="action-panel"></div>
+        <div id="minimap-container">
+            <canvas id="minimap-canvas"></canvas>
+        </div>
+    </div>
+
+    <!-- Right Panel (Diplomacy) -->
+    <div id="right-panel">
+        <div id="right-panel-header">
+            <h3>📜 Diplomacy</h3>
+            <button class="close-btn" onclick="toggleDiplomacy()">✕</button>
+        </div>
+        <div id="right-panel-content"></div>
+    </div>
+
+    <!-- Event Overlay -->
+    <div id="event-overlay">
+        <h2 id="event-title"></h2>
+        <div class="event-text" id="event-text"></div>
+        <div class="event-quote" id="event-quote-block" style="display:none">
+            <span id="event-quote-text"></span>
+            <span class="attribution" id="event-quote-attr"></span>
+        </div>
+        <div class="event-insight" id="event-insight" style="display:none"></div>
+        <div class="event-choices" id="event-choices"></div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Tooltip -->
+    <div class="tooltip" id="tooltip"></div>
+</div>
+
+<!-- END SCREEN -->
+<div id="end-screen">
+    <h1 id="end-title"></h1>
+    <div class="end-text" id="end-text"></div>
+    <p class="title-quote" id="end-quote"></p>
+    <button id="play-again-btn" onclick="location.reload()">Play Again</button>
+</div>
+
+<script>
+// =============================================================================
+// CONFIGURATION
+// =============================================================================
+const CONFIG = {
+    TICK_MS: 3000,
+    AI_MS: 5000,
+    SPEEDS: [1, 2, 3],
+    MAP_W: 1200,
+    MAP_H: 900,
+    CITY_R: 22,
+    UNIT_R: 12,
+    WIN_CITIES: 8,
+};
+
+const COLORS = {
+    athens: '#4a88cc',
+    sparta: '#cc5555',
+    neutral: '#9a8a6a',
+    sea: '#101e30',
+    land1: '#2a4a2a',
+    land2: '#2d4d2d',
+    route: 'rgba(150,130,90,0.25)',
+    routeSea: 'rgba(70,110,170,0.25)',
+    select: '#c9a84c',
+};
+
+// ---- CITIES ----
+const CITY_DEFS = [
+    { id:'athens',   name:'Athens',    x:620, y:520, faction:'athens', pop:80,  bld:['harbor','walls','agora'], capital:true, desc:'Heart of the Delian League' },
+    { id:'sparta',   name:'Sparta',    x:480, y:650, faction:'sparta', pop:60,  bld:['barracks','walls'],       capital:true, desc:'The martial city-state' },
+    { id:'corinth',  name:'Corinth',   x:510, y:530, faction:'sparta', pop:45,  bld:['harbor','agora'],         desc:'Wealthy trade hub, Spartan ally' },
+    { id:'thebes',   name:'Thebes',    x:580, y:460, faction:'neutral',pop:40,  bld:['barracks'],               desc:'Powerful Boeotian city' },
+    { id:'argos',    name:'Argos',     x:490, y:590, faction:'neutral',pop:35,  bld:['walls'],                  desc:'Ancient rival of Sparta' },
+    { id:'megara',   name:'Megara',    x:550, y:510, faction:'neutral',pop:20,  bld:['agora'],                  desc:'Contested border city' },
+    { id:'melos',    name:'Melos',     x:640, y:720, faction:'neutral',pop:15,  bld:['harbor'],                 desc:'Small island colony' },
+    { id:'mytilene', name:'Mytilene',  x:780, y:390, faction:'athens', pop:25,  bld:['harbor'],                 desc:'Lesbos, Athenian tributary' },
+    { id:'potidaea', name:'Potidaea',  x:560, y:300, faction:'neutral',pop:20,  bld:['walls'],                  desc:'Northern flashpoint' },
+    { id:'syracuse', name:'Syracuse',  x:280, y:750, faction:'neutral',pop:55,  bld:['harbor','walls','barracks'], desc:'Mighty Sicilian power' },
+    { id:'corcyra',  name:'Corcyra',   x:320, y:480, faction:'athens', pop:30,  bld:['harbor'],                 desc:'Naval ally of Athens' },
+    { id:'pylos',    name:'Pylos',     x:420, y:660, faction:'neutral',pop:10,  bld:[],                         desc:'Strategic western coast' },
+];
+
+const ROUTES = [
+    ['athens','corinth','land'],['athens','megara','land'],['athens','thebes','land'],
+    ['sparta','corinth','land'],['sparta','argos','land'],['sparta','pylos','land'],
+    ['corinth','megara','land'],['corinth','argos','land'],
+    ['thebes','potidaea','land'],['megara','thebes','land'],
+    ['athens','mytilene','sea'],['athens','melos','sea'],['athens','corcyra','sea'],
+    ['corcyra','syracuse','sea'],['melos','syracuse','sea'],
+    ['sparta','melos','sea'],['corinth','corcyra','sea'],
+    ['mytilene','potidaea','sea'],['pylos','corcyra','sea'],
+    ['argos','melos','sea'],
+];
+
+// ---- UNITS ----
+const UTYPES = {
+    hoplite: { name:'Hoplite',  icon:'🛡', atk:12, def:15, spd:1.0, cost:{gold:50,food:30,manpower:20}, move:'land', strong:'cavalry', weak:'peltast' },
+    peltast: { name:'Peltast',  icon:'🏹', atk:10, def:6,  spd:1.5, cost:{gold:30,food:20,manpower:15}, move:'land', strong:'hoplite', weak:'cavalry' },
+    cavalry: { name:'Cavalry',  icon:'🐎', atk:14, def:8,  spd:2.0, cost:{gold:80,food:40,manpower:15}, move:'land', strong:'peltast', weak:'hoplite' },
+    trireme: { name:'Trireme',  icon:'⛵', atk:18, def:10, spd:1.8, cost:{gold:100,food:50,manpower:30},move:'sea',  strong:null, weak:null },
+};
+
+// ---- LEADERS ----
+const LEADERS = {
+    pericles:   { name:'Pericles',   faction:'athens', icon:'👤', ability:'Long Walls',       cd:60, desc:'+30% defense, +20% gold',     def:0.3,  gold:0.2,  atk:0,    diplo:0.1  },
+    cleon:      { name:'Cleon',      faction:'athens', icon:'📢', ability:'Aggressive Decree', cd:45, desc:'+40% attack, -20% diplomacy', def:0,    gold:0,    atk:0.4,  diplo:-0.2 },
+    alcibiades: { name:'Alcibiades', faction:'athens', icon:'🎭', ability:'Defection',         cd:90, desc:'+25% all stats',              def:0.25, gold:0.25, atk:0.25, diplo:0.25 },
+    brasidas:   { name:'Brasidas',   faction:'sparta', icon:'⚔️', ability:'Lightning Strike',  cd:40, desc:'+35% land combat, fast move', def:0.1,  gold:0,    atk:0.35, diplo:0,   spdBonus:0.5 },
+    nicias:     { name:'Nicias',     faction:'athens', icon:'🕊️', ability:'Peace Overture',    cd:70, desc:'+20% def, peace option',      def:0.2,  gold:0.1,  atk:-0.1, diplo:0.3  },
+    lysander:   { name:'Lysander',   faction:'sparta', icon:'⚓', ability:'Naval Mastery',     cd:50, desc:'+30% naval, free triremes',   def:0,    gold:0.1,  atk:0.15, diplo:0.2, naval:0.3 },
+};
+
+// ---- QUOTES ----
+const QUOTES = [
+    { text:"Right, as the world goes, is only in question between equals in power, while the strong do what they can and the weak suffer what they must.", attr:"Thucydides — The Melian Dialogue", trigger:'siege' },
+    { text:"Those who succeed best are moderate toward inferiors, make terms with superiors, and do not yield to equals.", attr:"Thucydides", trigger:'diplomacy' },
+    { text:"The nation that makes a great distinction between its scholars and its warriors will have its thinking done by cowards and its fighting done by fools.", attr:"Thucydides", trigger:'battle' },
+    { text:"We secure our friends not by accepting favours but by doing them.", attr:"Pericles — Funeral Oration", trigger:'alliance' },
+    { text:"The secret of happiness is freedom, and the secret of freedom is courage.", attr:"Pericles — Funeral Oration", trigger:'defense' },
+    { text:"Peace is an armistice in a war that is continuously going on.", attr:"Thucydides", trigger:'peace' },
+    { text:"War is a stern teacher.", attr:"Thucydides", trigger:'loss' },
+    { text:"It is a general rule of human nature that people despise those who treat them well and look up to those who make no concessions.", attr:"Thucydides", trigger:'tribute' },
+    { text:"The growth of the power of Athens, and the alarm which this inspired in Sparta, made war inevitable.", attr:"Thucydides", trigger:'start' },
+    { text:"Men naturally despise those who court them, but respect those who do not give way to them.", attr:"Thucydides", trigger:'resist' },
+    { text:"Hope, danger's comforter, may be indulged in by those who have abundant resources.", attr:"Thucydides", trigger:'lowres' },
+    { text:"In practice we always base our preparations against an enemy on the assumption that his plans are good.", attr:"Thucydides", trigger:'ai' },
+];
+
+// ---- HISTORICAL EVENTS ----
+const EVENTS = [
+    {
+        id:'plague', name:'The Plague of Athens', year:429,
+        cond: gs => gs.player==='athens' && gs.year<=429 && gs.year>=428,
+        text:'A devastating plague sweeps through Athens, packed behind the Long Walls. Thousands perish.',
+        quoteIdx:null,
+        insight:'<strong>IR Realism:</strong> Even the mightiest power faces threats beyond military competition. Internal vulnerabilities can devastate as much as external enemies.',
+        choices:[
+            { label:'Quarantine (-100g, -40mp)', fn: gs=>{ gs.res.gold-=100; gs.res.manpower-=40; }},
+            { label:'Press On (-80mp, -60f)', fn: gs=>{ gs.res.manpower-=80; gs.res.food-=60; }},
+        ]
+    },
+    {
+        id:'mytilene', name:'The Revolt of Mytilene', year:428,
+        cond: gs => gs.player==='athens' && gs.year<=428 && gs.year>=427,
+        text:'Mytilene revolts against Athenian control! How will Athens respond?',
+        insight:'<strong>IR Realism:</strong> Hegemonic powers face constant challenges from subordinate states. The response shapes reputation and alliance stability.',
+        choices:[
+            { label:'Crush It (Cleon\'s Way)', fn: gs=>{ let c=cityById('mytilene'); if(c){c.faction=gs.player; c.garrison=Math.max(5,c.garrison-10);} gs.res.manpower-=30; }},
+            { label:'Show Mercy (Diodotus)', fn: gs=>{ let c=cityById('mytilene'); if(c){c.faction=gs.player; c.loyalty=60;} }},
+        ]
+    },
+    {
+        id:'pylos', name:'The Pylos Campaign', year:425,
+        cond: gs => gs.year<=425 && gs.year>=424,
+        text:'A daring opportunity arises at Pylos. Athenian forces could establish a fort on Sparta\'s western coast.',
+        quoteIdx:4,
+        insight:'<strong>IR Realism:</strong> Strategic positioning can offset raw power. Naval superiority enables asymmetric warfare against land dominance.',
+        choices:[
+            { label:'Fortify Pylos', fn: gs=>{ let c=cityById('pylos'); if(c&&gs.player==='athens'){c.faction='athens';c.garrison=15;}else{gs.res.gold+=50;} }},
+            { label:'Focus Elsewhere (+80g)', fn: gs=>{ gs.res.gold+=80; }},
+        ]
+    },
+    {
+        id:'nicias_peace', name:'The Peace of Nicias', year:421,
+        cond: gs => gs.year<=421 && gs.year>=420,
+        text:'After years of war, both sides are exhausted. Nicias proposes a fifty-year peace.',
+        quoteIdx:5,
+        insight:'<strong>IR Realism:</strong> Peace treaties in anarchy are only as strong as the power balance behind them. Without enforcement, peace is merely a pause.',
+        choices:[
+            { label:'Accept Peace (+150g, +100f, +50mp)', fn: gs=>{ gs.res.gold+=150; gs.res.food+=100; gs.res.manpower+=50; }},
+            { label:'Reject & Press On (+30mp)', fn: gs=>{ gs.res.manpower+=30; }},
+        ]
+    },
+    {
+        id:'sicily', name:'The Sicilian Expedition', year:415,
+        cond: gs => gs.year<=415 && gs.year>=414,
+        text:'Alcibiades argues for a massive expedition against Syracuse. The rewards could be immense — or catastrophic.',
+        insight:'<strong>IR Realism:</strong> Imperial overstretch is the great danger. Offensive realists say maximize power; defensive realists warn overexpansion provokes balancing coalitions.',
+        choices:[
+            { label:'Launch Expedition (risky!)', fn: gs=>{
+                gs.res.gold-=200; gs.res.manpower-=80; gs.res.food-=100;
+                if(Math.random()<0.35){ let c=cityById('syracuse'); if(c)c.faction=gs.player; toast('Syracuse falls! Costly but victorious!','war-toast'); }
+                else{ toast('The expedition ends in DISASTER!','war-toast'); }
+            }},
+            { label:'Decline (+50g)', fn: gs=>{ gs.res.gold+=50; }},
+        ]
+    },
+    {
+        id:'melos', name:'The Melian Dialogue', year:416,
+        cond: gs => gs.year<=416 && gs.year>=415 && gs.player==='athens',
+        text:'Neutral Melos refuses to submit. Athens sends envoys demanding surrender. The Melians argue for justice; Athens argues from power.',
+        quoteIdx:0,
+        insight:'<strong>IR Realism:</strong> The Melian Dialogue is THE foundational text of IR Realism. In international anarchy, moral arguments hold no weight against raw power.',
+        choices:[
+            { label:'Subjugate by Force', fn: gs=>{ let c=cityById('melos'); if(c){c.faction='athens';c.loyalty=20;c.pop=Math.floor(c.pop*0.5);} }},
+            { label:'Accept Neutrality', fn: gs=>{ gs.diploMod=(gs.diploMod||0)+0.1; }},
+        ]
+    },
+];
+
+// =============================================================================
+// GAME STATE
+// =============================================================================
+let G = null; // game state
+let canvas, ctx, mmCanvas, mmCtx;
+let cam = { x: 600, y: 500, zoom: 1 };
+let lastFrame = 0, tickAcc = 0, aiAcc = 0;
+let paused = false, spdIdx = 0;
+let sel = { city: null, unit: null }; // current selection
+let hover = { city: null };
+let dragging = false, dragOrig = null;
+let firedEvts = {};
+
+function cityById(id) { return G ? G.cities.find(c=>c.id===id) : null; }
+
+function createState(faction) {
+    return {
+        player: faction,
+        enemy: faction==='athens'?'sparta':'athens',
+        leader: { ...(faction==='athens' ? LEADERS.pericles : LEADERS.brasidas) },
+        abilityCd: 0,
+        year: 431, month: 0, turn: 0,
+        res: faction==='athens'
+            ? { gold:600, food:350, manpower:200 }
+            : { gold:400, food:400, manpower:350 },
+        rates: { gold:0, food:0, manpower:0 },
+        cities: CITY_DEFS.map(d => ({
+            ...d,
+            garrison: d.capital ? 30 : (d.faction==='neutral' ? 10 : 20),
+            loyalty: d.faction==='neutral' ? 50 : 80,
+            buildings: [...d.bld],
+            hp: 100, maxHp: 100,
+            prod: null, prodTime: 0, prodTotal: 0,
+        })),
+        units: [],
+        uid: 1,
+        diplo: {},
+        diploMod: 0,
+        over: false,
+    };
+}
+
+function initDiplo(gs) {
+    gs.cities.forEach(c => {
+        if (c.faction === 'neutral') {
+            gs.diplo[c.id] = { inf: { athens:30, sparta:30 }, fear: { athens:0, sparta:0 } };
+        }
+    });
+}
+
+// =============================================================================
+// CANVAS HELPERS
+// =============================================================================
+function w2s(wx, wy) {
+    return { x: (wx - cam.x)*cam.zoom + canvas.width/2, y: (wy - cam.y)*cam.zoom + canvas.height/2 };
+}
+function s2w(sx, sy) {
+    return { x: (sx - canvas.width/2)/cam.zoom + cam.x, y: (sy - canvas.height/2)/cam.zoom + cam.y };
+}
+
+// =============================================================================
+// RENDERING
+// =============================================================================
+function render() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = COLORS.sea;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Sea wave pattern
+    ctx.save();
+    ctx.globalAlpha = 0.06;
+    for (let i = 0; i < 30; i++) {
+        const s = w2s(100 + i*40, 100);
+        ctx.beginPath();
+        ctx.arc(s.x + Math.sin(Date.now()/2000 + i)*5, s.y + i*25*cam.zoom, 300*cam.zoom, 0, Math.PI*2);
+        ctx.strokeStyle = '#3a6a9a';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+    }
+    ctx.restore();
+
+    drawLand();
+    drawRoutes();
+    drawUnits();
+    drawCities();
+    drawMinimap();
+}
+
+function drawLand() {
+    const lands = [
+        // Peloponnese
+        [[350,500],[380,450],[450,400],[550,420],[600,460],[630,500],[620,560],[580,620],[530,680],[470,700],[400,690],[350,650],[330,580]],
+        // Northern Greece
+        [[400,350],[450,280],[520,250],[600,260],[680,290],[720,350],[700,400],[620,430],[550,420],[450,400]],
+        // Attica
+        [[580,460],[640,450],[680,480],[670,530],[640,560],[600,550],[580,520]],
+    ];
+    const islands = [
+        { cx:780, cy:390, r:28 },
+        { cx:640, cy:720, r:18 },
+        { cx:280, cy:750, r:50 },
+        { cx:320, cy:480, r:22 },
+    ];
+
+    ctx.save();
+    lands.forEach(pts => {
+        ctx.beginPath();
+        let p0 = w2s(pts[0][0], pts[0][1]);
+        ctx.moveTo(p0.x, p0.y);
+        for (let i = 1; i < pts.length; i++) { let p = w2s(pts[i][0], pts[i][1]); ctx.lineTo(p.x, p.y); }
+        ctx.closePath();
+        ctx.fillStyle = COLORS.land1;
+        ctx.fill();
+        ctx.strokeStyle = '#3a5a3a';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+    });
+    islands.forEach(isl => {
+        let s = w2s(isl.cx, isl.cy);
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, isl.r*cam.zoom, 0, Math.PI*2);
+        ctx.fillStyle = COLORS.land1;
+        ctx.fill();
+        ctx.strokeStyle = '#3a5a3a';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+    });
+    ctx.restore();
+}
+
+function drawRoutes() {
+    ROUTES.forEach(([a, b, type]) => {
+        const ca = G.cities.find(c=>c.id===a), cb = G.cities.find(c=>c.id===b);
+        if (!ca || !cb) return;
+        const s1 = w2s(ca.x, ca.y), s2 = w2s(cb.x, cb.y);
+        ctx.beginPath();
+        ctx.moveTo(s1.x, s1.y);
+        ctx.lineTo(s2.x, s2.y);
+        ctx.strokeStyle = type==='sea' ? COLORS.routeSea : COLORS.route;
+        ctx.setLineDash(type==='sea' ? [6,5] : []);
+        ctx.lineWidth = 1.5*cam.zoom;
+        ctx.stroke();
+        ctx.setLineDash([]);
+    });
+}
+
+function drawCities() {
+    G.cities.forEach(city => {
+        const s = w2s(city.x, city.y);
+        const r = CONFIG.CITY_R * cam.zoom;
+        const isSel = sel.city && sel.city.id === city.id;
+        const isHov = hover.city && hover.city.id === city.id;
+        const fc = city.faction==='athens' ? COLORS.athens : city.faction==='sparta' ? COLORS.sparta : COLORS.neutral;
+
+        // Glow
+        if (isSel) {
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, r+10*cam.zoom, 0, Math.PI*2);
+            ctx.strokeStyle = COLORS.select;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(201,168,76,0.08)';
+            ctx.fill();
+        } else if (isHov) {
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, r+6*cam.zoom, 0, Math.PI*2);
+            ctx.fillStyle = 'rgba(201,168,76,0.05)';
+            ctx.fill();
+        }
+
+        // Circle
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, r, 0, Math.PI*2);
+        ctx.fillStyle = fc;
+        ctx.fill();
+        ctx.strokeStyle = isSel ? COLORS.select : '#000';
+        ctx.lineWidth = isSel ? 2.5 : 1.5;
+        ctx.stroke();
+
+        // Capital star
+        if (city.capital) {
+            ctx.fillStyle = '#ffd700';
+            ctx.font = `${14*cam.zoom}px serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('★', s.x, s.y);
+        } else {
+            // Small faction initial
+            ctx.fillStyle = 'rgba(255,255,255,0.7)';
+            ctx.font = `bold ${10*cam.zoom}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(city.name[0], s.x, s.y);
+        }
+
+        // Name label
+        ctx.fillStyle = '#ccc';
+        ctx.font = `bold ${11*cam.zoom}px Georgia, serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(city.name, s.x, s.y - r - 5*cam.zoom);
+
+        // Garrison + unit count
+        const unitsHere = G.units.filter(u => u.cityId === city.id);
+        let label = `⚔${city.garrison}`;
+        if (unitsHere.length > 0) label += ` +${unitsHere.reduce((s,u)=>s+u.count,0)}`;
+        ctx.fillStyle = '#aaa';
+        ctx.font = `${10*cam.zoom}px Georgia, serif`;
+        ctx.textBaseline = 'top';
+        ctx.fillText(label, s.x, s.y + r + 4*cam.zoom);
+
+        // HP bar if damaged
+        if (city.hp < city.maxHp) {
+            const bw = r*2, bh = 4*cam.zoom;
+            const bx = s.x - bw/2, by = s.y + r + 16*cam.zoom;
+            ctx.fillStyle = '#222';
+            ctx.fillRect(bx, by, bw, bh);
+            const pct = city.hp/city.maxHp;
+            ctx.fillStyle = pct>0.5?'#6a6':pct>0.25?'#aa6':'#a44';
+            ctx.fillRect(bx, by, bw*pct, bh);
+        }
+
+        // Production indicator
+        if (city.prod) {
+            const pct = Math.floor((city.prodTime/city.prodTotal)*100);
+            ctx.fillStyle = '#c9a84c';
+            ctx.font = `${9*cam.zoom}px sans-serif`;
+            ctx.fillText(`🔨${pct}%`, s.x, s.y + r + (city.hp<city.maxHp?24:16)*cam.zoom);
+        }
+    });
+}
+
+function drawUnits() {
+    // Draw moving units (not at a city)
+    G.units.forEach(unit => {
+        if (unit.cityId) return; // at city, drawn as part of city
+        const s = w2s(unit.x, unit.y);
+        const r = CONFIG.UNIT_R * cam.zoom;
+        const isSel = sel.unit && sel.unit.id === unit.id;
+        const fc = unit.faction==='athens' ? COLORS.athens : COLORS.sparta;
+        const ut = UTYPES[unit.type];
+
+        // Selection ring
+        if (isSel) {
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, r+5*cam.zoom, 0, Math.PI*2);
+            ctx.strokeStyle = COLORS.select;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        // Body
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, r, 0, Math.PI*2);
+        ctx.fillStyle = fc;
+        ctx.fill();
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Icon
+        ctx.font = `${14*cam.zoom}px serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(ut.icon, s.x, s.y);
+
+        // Count
+        ctx.fillStyle = '#fff';
+        ctx.font = `bold ${9*cam.zoom}px sans-serif`;
+        ctx.fillText(`x${unit.count}`, s.x, s.y + r + 6*cam.zoom);
+
+        // Movement line
+        if (unit.targetCityId) {
+            const tc = G.cities.find(c=>c.id===unit.targetCityId);
+            if (tc) {
+                const ts = w2s(tc.x, tc.y);
+                ctx.beginPath();
+                ctx.moveTo(s.x, s.y);
+                ctx.lineTo(ts.x, ts.y);
+                ctx.strokeStyle = 'rgba(201,168,76,0.4)';
+                ctx.setLineDash([5,4]);
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.setLineDash([]);
+                // Arrow head
+                const ang = Math.atan2(ts.y-s.y, ts.x-s.x);
+                const ax = ts.x - Math.cos(ang)*CONFIG.CITY_R*cam.zoom;
+                const ay = ts.y - Math.sin(ang)*CONFIG.CITY_R*cam.zoom;
+                ctx.beginPath();
+                ctx.moveTo(ax, ay);
+                ctx.lineTo(ax - Math.cos(ang-0.4)*10*cam.zoom, ay - Math.sin(ang-0.4)*10*cam.zoom);
+                ctx.moveTo(ax, ay);
+                ctx.lineTo(ax - Math.cos(ang+0.4)*10*cam.zoom, ay - Math.sin(ang+0.4)*10*cam.zoom);
+                ctx.strokeStyle = 'rgba(201,168,76,0.6)';
+                ctx.setLineDash([]);
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+        }
+    });
+}
+
+function drawMinimap() {
+    const mc = mmCtx;
+    mc.clearRect(0, 0, 200, 140);
+    mc.fillStyle = COLORS.sea;
+    mc.fillRect(0, 0, 200, 140);
+
+    const sx = 200/CONFIG.MAP_W, sy = 140/CONFIG.MAP_H;
+    const s = Math.min(sx, sy);
+
+    G.cities.forEach(city => {
+        mc.beginPath();
+        mc.arc(city.x*s, city.y*s, city.capital?4:3, 0, Math.PI*2);
+        mc.fillStyle = city.faction==='athens' ? COLORS.athens : city.faction==='sparta' ? COLORS.sparta : COLORS.neutral;
+        mc.fill();
+    });
+
+    // Viewport
+    const vl = (cam.x - canvas.width/2/cam.zoom)*s;
+    const vt = (cam.y - canvas.height/2/cam.zoom)*s;
+    const vw = (canvas.width/cam.zoom)*s;
+    const vh = (canvas.height/cam.zoom)*s;
+    mc.strokeStyle = COLORS.select;
+    mc.lineWidth = 1;
+    mc.strokeRect(vl, vt, vw, vh);
+}
+
+// =============================================================================
+// GAME LOOP
+// =============================================================================
+function loop(ts) {
+    if (!G || G.over) return;
+    const rawDt = ts - lastFrame;
+    lastFrame = ts;
+
+    if (!paused) {
+        const dt = rawDt * CONFIG.SPEEDS[spdIdx];
+
+        tickAcc += dt;
+        if (tickAcc >= CONFIG.TICK_MS) { tickAcc -= CONFIG.TICK_MS; gameTick(); }
+
+        aiAcc += dt;
+        if (aiAcc >= CONFIG.AI_MS) { aiAcc -= CONFIG.AI_MS; aiTick(); }
+
+        updateMovingUnits(dt);
+        updateProduction(dt);
+
+        if (G.abilityCd > 0) {
+            G.abilityCd -= dt/1000;
+            if (G.abilityCd <= 0) {
+                G.abilityCd = 0;
+                document.getElementById('leader-ability-btn').classList.remove('cooldown');
+            }
+        }
+    }
+
+    render();
+    updateUI();
+    requestAnimationFrame(loop);
+}
+
+// =============================================================================
+// GAME TICK (resources, loyalty, victory check)
+// =============================================================================
+function gameTick() {
+    G.turn++;
+    G.month++;
+    if (G.month >= 12) {
+        G.month = 0;
+        G.year--;
+        checkEvents();
+    }
+
+    // Rates
+    let gold=0, food=0, mp=0;
+    G.cities.forEach(c => {
+        if (c.faction !== G.player) return;
+        gold += c.buildings.includes('agora') ? 12 : 5;
+        gold += c.buildings.includes('harbor') ? 8 : 0;
+        food += 6;
+        mp += Math.floor(c.pop / 15);
+    });
+    if (G.leader.gold) gold = Math.floor(gold * (1 + G.leader.gold));
+    G.rates = { gold, food, manpower: mp };
+
+    G.res.gold += gold;
+    G.res.food += food;
+    G.res.manpower += mp;
+
+    // Unit food cost
+    const unitCost = G.units.filter(u=>u.faction===G.player).length * 2;
+    G.res.food -= unitCost;
+
+    if (G.res.food < 0) {
+        G.res.food = 0;
+        G.res.manpower -= 5;
+        toast('Your armies starve! Manpower declining.', 'war-toast');
+    }
+
+    G.res.gold = Math.max(0, G.res.gold);
+    G.res.food = Math.max(0, G.res.food);
+    G.res.manpower = Math.max(0, G.res.manpower);
+
+    // Loyalty shifts
+    G.cities.forEach(city => {
+        if (city.faction !== 'neutral') return;
+        const d = G.diplo[city.id];
+        if (!d) return;
+        const pp = powerNear(city, G.player), ep = powerNear(city, G.enemy);
+        d.fear[G.player] = Math.min(100, d.fear[G.player] + pp*0.3);
+        d.fear[G.enemy] = Math.min(100, d.fear[G.enemy] + ep*0.3);
+        d.inf[G.player] = Math.max(0, d.inf[G.player] - 0.5);
+        d.inf[G.enemy] = Math.max(0, d.inf[G.enemy] - 0.5);
+
+        const ps = d.inf[G.player] + d.fear[G.player]*0.5;
+        const es = d.inf[G.enemy] + d.fear[G.enemy]*0.5;
+
+        if (ps > 80 && ps > es + 20) {
+            city.faction = G.player; city.loyalty = 50;
+            delete G.diplo[city.id];
+            toast(`${city.name} joins your alliance!`, 'diplo-toast');
+            triggerQuote('alliance');
+        } else if (es > 80 && es > ps + 20) {
+            city.faction = G.enemy; city.loyalty = 50;
+            delete G.diplo[city.id];
+            toast(`${city.name} joins the enemy!`, 'war-toast');
+        }
+    });
+
+    // Regen garrisons slowly
+    G.cities.forEach(c => {
+        if (c.faction === G.player || c.faction === G.enemy) {
+            if (c.garrison < 20) c.garrison += 1;
+            if (c.hp < c.maxHp) c.hp = Math.min(c.maxHp, c.hp + 1);
+        }
+    });
+
+    // Random quote every ~15 ticks
+    if (G.turn % 15 === 0) triggerQuote(null);
+
+    // Low resource warning
+    if (G.res.gold < 50 && G.turn % 10 === 0) triggerQuote('lowres');
+
+    checkVictory();
+}
+
+function powerNear(city, faction) {
+    let p = 0;
+    G.units.forEach(u => {
+        if (u.faction !== faction) return;
+        const ux = u.cityId ? G.cities.find(c=>c.id===u.cityId)?.x||u.x : u.x;
+        const uy = u.cityId ? G.cities.find(c=>c.id===u.cityId)?.y||u.y : u.y;
+        if (Math.hypot(ux-city.x, uy-city.y) < 200) p += u.count * 2;
+    });
+    G.cities.forEach(c => {
+        if (c.faction !== faction || c.id === city.id) return;
+        if (Math.hypot(c.x-city.x, c.y-city.y) < 250) p += c.garrison;
+    });
+    return p;
+}
+
+// =============================================================================
+// UNITS
+// =============================================================================
+function spawnUnit(type, cityId, faction) {
+    const city = G.cities.find(c=>c.id===cityId);
+    if (!city) return null;
+    const ut = UTYPES[type];
+    if (ut.move==='sea' && !city.buildings.includes('harbor')) {
+        toast('Need a harbor for naval units!','war-toast');
+        return null;
+    }
+    const u = {
+        id: G.uid++,
+        type, faction,
+        x: city.x, y: city.y,
+        count: 10, hp: 100,
+        cityId: cityId,
+        targetCityId: null,
+        route: null, routeIdx: 0,
+        speed: ut.spd,
+    };
+    G.units.push(u);
+    return u;
+}
+
+function buildUnit(type, cityId) {
+    const city = G.cities.find(c=>c.id===cityId);
+    if (!city || city.faction !== G.player) return;
+    const ut = UTYPES[type];
+    if (G.res.gold < ut.cost.gold || G.res.food < ut.cost.food || G.res.manpower < ut.cost.manpower) {
+        toast('Insufficient resources!','war-toast');
+        return;
+    }
+    if (city.prod) {
+        toast(`${city.name} is already producing!`,'war-toast');
+        return;
+    }
+    G.res.gold -= ut.cost.gold;
+    G.res.food -= ut.cost.food;
+    G.res.manpower -= ut.cost.manpower;
+
+    city.prod = type;
+    city.prodTime = 0;
+    city.prodTotal = 6000; // 6s at 1x
+    toast(`${city.name} training ${ut.name}s...`,'diplo-toast');
+}
+
+function updateProduction(dt) {
+    G.cities.forEach(city => {
+        if (!city.prod) return;
+        if (city.faction !== G.player && city.faction !== G.enemy) return;
+        city.prodTime += dt;
+        if (city.prodTime >= city.prodTotal) {
+            const ut = UTYPES[city.prod];
+            spawnUnit(city.prod, city.id, city.faction);
+            if (city.faction === G.player) toast(`${ut.name}s ready at ${city.name}!`,'diplo-toast');
+            city.prod = null;
+            city.prodTime = 0;
+        }
+    });
+}
+
+// ---- MOVEMENT ----
+function getNeighbors(cityId) {
+    const n = [];
+    ROUTES.forEach(([a,b])=>{ if(a===cityId)n.push(b); if(b===cityId)n.push(a); });
+    return n;
+}
+
+function getRouteType(a, b) {
+    for (const [ra,rb,t] of ROUTES) {
+        if ((ra===a&&rb===b)||(rb===a&&ra===b)) return t;
+    }
+    return null;
+}
+
+function findPath(from, to) {
+    const visited = new Set([from]);
+    const queue = [[from,[from]]];
+    while (queue.length) {
+        const [cur, path] = queue.shift();
+        if (cur === to) return path;
+        for (const n of getNeighbors(cur)) {
+            if (!visited.has(n)) { visited.add(n); queue.push([n,[...path,n]]); }
+        }
+    }
+    return null;
+}
+
+function sendUnit(unit, targetId) {
+    if (!unit.cityId) { toast('Unit is already moving!','war-toast'); return; }
+    const path = findPath(unit.cityId, targetId);
+    if (!path || path.length < 2) { toast('No route!','war-toast'); return; }
+
+    // Sea travel check
+    for (let i = 0; i < path.length-1; i++) {
+        const rt = getRouteType(path[i], path[i+1]);
+        if (rt === 'sea' && unit.type !== 'trireme') {
+            const hasEscort = G.units.some(u => u.faction===unit.faction && u.type==='trireme' && u.cityId===unit.cityId);
+            if (!hasEscort) {
+                toast('Land units need a trireme escort for sea routes!','war-toast');
+                return;
+            }
+            break;
+        }
+    }
+
+    unit.route = path;
+    unit.routeIdx = 0;
+    unit.targetCityId = targetId;
+    unit.cityId = null; // leave city
+}
+
+function updateMovingUnits(dt) {
+    const moveSpeed = dt * 0.08;
+
+    G.units.forEach(unit => {
+        if (unit.cityId || !unit.route) return;
+
+        const nextId = unit.route[unit.routeIdx + 1];
+        if (!nextId) { unit.cityId = unit.route[unit.routeIdx]; unit.route = null; unit.targetCityId = null; return; }
+
+        const target = G.cities.find(c=>c.id===nextId);
+        if (!target) return;
+
+        const dx = target.x - unit.x, dy = target.y - unit.y;
+        const dist = Math.hypot(dx, dy);
+        const spd = moveSpeed * unit.speed * (G.leader.spdBonus ? (1+G.leader.spdBonus) : 1);
+
+        if (dist < spd + 5) {
+            unit.x = target.x;
+            unit.y = target.y;
+            unit.routeIdx++;
+            if (unit.routeIdx >= unit.route.length - 1) {
+                // Arrived
+                unit.cityId = nextId;
+                unit.route = null;
+                unit.targetCityId = null;
+                onArrival(unit, nextId);
+            }
+        } else {
+            unit.x += (dx/dist) * spd;
+            unit.y += (dy/dist) * spd;
+        }
+    });
+}
+
+function onArrival(unit, cityId) {
+    const city = G.cities.find(c=>c.id===cityId);
+    if (!city) return;
+    if (city.faction === unit.faction) {
+        // Reinforce
+        city.garrison += Math.floor(unit.count * 0.3);
+    } else {
+        // COMBAT
+        resolveCombat(unit, city);
+    }
+}
+
+// =============================================================================
+// COMBAT
+// =============================================================================
+function resolveCombat(attacker, city) {
+    const ut = UTYPES[attacker.type];
+    let atkPow = ut.atk * attacker.count;
+    let defPow = city.garrison * 10;
+
+    // Leader bonuses
+    if (attacker.faction === G.player) atkPow *= (1 + (G.leader.atk||0));
+    if (city.faction === G.player) defPow *= (1 + (G.leader.def||0));
+
+    // Walls
+    if (city.buildings.includes('walls')) defPow *= 1.5;
+
+    // Unit type siege modifiers
+    if (attacker.type === 'hoplite') defPow *= 0.85;
+    if (attacker.type === 'peltast') atkPow *= 0.8;
+
+    const atkRoll = atkPow * (0.7 + Math.random()*0.6);
+    const defRoll = defPow * (0.7 + Math.random()*0.6);
+
+    if (atkRoll > defRoll) {
+        // Attacker wins
+        const losses = Math.ceil(attacker.count * (defRoll/atkRoll) * 0.4);
+        attacker.count -= losses;
+        city.faction = attacker.faction;
+        city.garrison = Math.max(5, attacker.count);
+        city.loyalty = 30;
+        city.hp = Math.floor(city.maxHp * 0.5);
+        delete G.diplo[city.id];
+
+        G.units = G.units.filter(u=>u.id!==attacker.id);
+
+        if (attacker.faction === G.player) {
+            toast(`${city.name} CAPTURED! Lost ${losses} troops.`, 'war-toast');
+            triggerQuote('siege');
+        } else {
+            toast(`${city.name} has FALLEN to the enemy!`, 'war-toast');
+            triggerQuote('loss');
+        }
+    } else {
+        // Defender wins
+        attacker.count -= Math.ceil(attacker.count * 0.6);
+        city.garrison = Math.max(3, city.garrison - Math.ceil(city.garrison * (atkRoll/defRoll) * 0.3));
+        city.hp = Math.max(10, city.hp - 20);
+
+        if (attacker.count <= 0) {
+            G.units = G.units.filter(u=>u.id!==attacker.id);
+            if (attacker.faction === G.player) toast(`Attack on ${city.name} FAILED!`, 'war-toast');
+            else { toast(`Defended ${city.name}!`, 'diplo-toast'); triggerQuote('defense'); }
+        } else {
+            // Retreat: put back at a friendly city
+            const friendly = G.cities.find(c=>c.faction===attacker.faction && getNeighbors(city.id).includes(c.id));
+            if (friendly) { attacker.cityId = friendly.id; attacker.x = friendly.x; attacker.y = friendly.y; }
+            attacker.route = null; attacker.targetCityId = null;
+            if (attacker.faction === G.player) toast(`Retreated from ${city.name}!`, 'war-toast');
+        }
+    }
+}
+
+// =============================================================================
+// AI
+// =============================================================================
+function aiTick() {
+    const aiF = G.enemy;
+    const aiCities = G.cities.filter(c=>c.faction===aiF);
+
+    // AI production
+    aiCities.forEach(city => {
+        if (city.prod) return;
+        if (Math.random() > 0.5) return;
+        const opts = ['hoplite','peltast'];
+        if (city.buildings.includes('harbor')) opts.push('trireme');
+        if (Math.random() < 0.25) opts.push('cavalry');
+        city.prod = opts[Math.floor(Math.random()*opts.length)];
+        city.prodTime = 0;
+        city.prodTotal = 6000;
+    });
+
+    // AI movement
+    const aiUnits = G.units.filter(u=>u.faction===aiF && u.cityId && !u.route);
+    aiUnits.forEach(unit => {
+        if (Math.random() > 0.4) return;
+        const targets = G.cities
+            .filter(c=>c.faction !== aiF)
+            .map(c=>({ city:c, d:Math.hypot(c.x-unit.x, c.y-unit.y), v: c.capital?100:(c.garrison<10?50:20) }))
+            .filter(t=>t.d<400)
+            .sort((a,b)=>(b.v/b.d)-(a.v/a.d));
+        if (targets.length > 0) {
+            const t = targets[0].city;
+            const path = findPath(unit.cityId, t.id);
+            if (path && path.length >= 2) {
+                unit.route = path;
+                unit.routeIdx = 0;
+                unit.targetCityId = t.id;
+                unit.cityId = null;
+            }
+        }
+    });
+
+    // AI diplomacy
+    G.cities.forEach(city => {
+        if (city.faction !== 'neutral') return;
+        const d = G.diplo[city.id];
+        if (!d) return;
+        if (powerNear(city, aiF) > 10) d.inf[aiF] += 3;
+    });
+
+    // AI garrison regen
+    aiCities.forEach(c => {
+        if (c.garrison < 25) c.garrison++;
+        if (c.hp < c.maxHp) c.hp = Math.min(c.maxHp, c.hp+2);
+    });
+}
+
+// =============================================================================
+// DIPLOMACY
+// =============================================================================
+function toggleDiplomacy() {
+    const p = document.getElementById('right-panel');
+    p.classList.toggle('open');
+    document.getElementById('diplo-btn').classList.toggle('active-btn');
+    if (p.classList.contains('open')) updateDiploPanel();
+}
+
+function updateDiploPanel() {
+    const el = document.getElementById('right-panel-content');
+    let html = '';
+    G.cities.forEach(city => {
+        if (city.faction === G.player) return;
+        let stance, label, actions = '';
+        if (city.faction === 'neutral') {
+            const d = G.diplo[city.id];
+            if (!d) return;
+            stance = 'neutral';
+            label = `Neutral — Inf: ${Math.floor(d.inf[G.player])} | Fear: ${Math.floor(d.fear[G.player])}`;
+            actions = `<button class="diplo-action-btn" onclick="sendEnvoy('${city.id}')">Send Envoy (50g)</button>
+                       <button class="diplo-action-btn" onclick="demandTribute('${city.id}')">Demand Tribute</button>`;
+        } else {
+            stance = 'enemy';
+            label = `${city.faction==='athens'?'Athenian':'Spartan'} — Garrison: ${city.garrison}`;
+        }
+        html += `<div class="diplo-city">
+            <h4 style="color:${city.faction==='neutral'?COLORS.neutral:(city.faction==='athens'?COLORS.athens:COLORS.sparta)}">${city.name}</h4>
+            <div class="diplo-status ${stance}">${label}</div>
+            <div style="font-size:0.8em;color:#5a4a3a;margin-bottom:6px">${city.desc}</div>
+            ${actions}
+        </div>`;
+    });
+    el.innerHTML = html;
+}
+
+function sendEnvoy(cityId) {
+    if (G.res.gold < 50) { toast('Need 50 gold!','war-toast'); return; }
+    G.res.gold -= 50;
+    const d = G.diplo[cityId];
+    if (!d) return;
+    const bonus = 15 * (1 + (G.leader.diplo||0) + (G.diploMod||0));
+    d.inf[G.player] += bonus;
+    const city = cityById(cityId);
+    toast(`Envoy sent to ${city.name}. Influence +${Math.floor(bonus)}`, 'diplo-toast');
+    triggerQuote('diplomacy');
+    updateDiploPanel();
+}
+
+function demandTribute(cityId) {
+    const city = cityById(cityId);
+    const d = G.diplo[cityId];
+    if (!d || !city) return;
+    if (powerNear(city, G.player) > 20) {
+        G.res.gold += 40;
+        d.fear[G.player] += 15;
+        d.inf[G.player] -= 5;
+        toast(`${city.name} pays tribute: +40 gold`, 'diplo-toast');
+        triggerQuote('tribute');
+    } else {
+        toast(`${city.name} refuses! Need more military presence nearby.`, 'war-toast');
+        triggerQuote('resist');
+    }
+    updateDiploPanel();
+}
+
+// =============================================================================
+// EVENTS & QUOTES
+// =============================================================================
+function checkEvents() {
+    EVENTS.forEach(evt => {
+        if (firedEvts[evt.id]) return;
+        if (evt.cond(G)) { firedEvts[evt.id] = true; showEvent(evt); }
+    });
+}
+
+function showEvent(evt) {
+    paused = true;
+    document.getElementById('pause-btn').textContent = '▶ Resume';
+
+    const ov = document.getElementById('event-overlay');
+    document.getElementById('event-title').textContent = evt.name;
+    document.getElementById('event-text').textContent = evt.text;
+
+    const qb = document.getElementById('event-quote-block');
+    if (evt.quoteIdx != null && QUOTES[evt.quoteIdx]) {
+        const q = QUOTES[evt.quoteIdx];
+        document.getElementById('event-quote-text').textContent = q.text;
+        document.getElementById('event-quote-attr').textContent = '— ' + q.attr;
+        qb.style.display = 'block';
+    } else qb.style.display = 'none';
+
+    const ins = document.getElementById('event-insight');
+    if (evt.insight) { ins.innerHTML = evt.insight; ins.style.display = 'block'; }
+    else ins.style.display = 'none';
+
+    const ch = document.getElementById('event-choices');
+    ch.innerHTML = '';
+    evt.choices.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'event-choice-btn';
+        btn.textContent = c.label;
+        btn.onclick = () => {
+            c.fn(G);
+            ov.classList.remove('active');
+            paused = false;
+            document.getElementById('pause-btn').textContent = '⏸ Pause';
+        };
+        ch.appendChild(btn);
+    });
+    ov.classList.add('active');
+}
+
+function triggerQuote(trigger) {
+    let pool = trigger ? QUOTES.filter(q=>q.trigger===trigger) : QUOTES;
+    if (pool.length === 0) pool = QUOTES;
+    const q = pool[Math.floor(Math.random()*pool.length)];
+    toast(`"${q.text}" — ${q.attr}`, 'quote-toast');
+}
+
+function toast(msg, cls) {
+    const c = document.getElementById('toast-container');
+    const t = document.createElement('div');
+    t.className = `toast ${cls||''}`;
+    t.innerHTML = msg;
+    c.appendChild(t);
+    setTimeout(() => { t.style.opacity='0'; t.style.transition='opacity 0.5s'; setTimeout(()=>t.remove(),500); }, 5000);
+    while (c.children.length > 4) c.removeChild(c.firstChild);
+}
+
+// =============================================================================
+// LEADER ABILITIES
+// =============================================================================
+function useLeaderAbility() {
+    if (!G || G.abilityCd > 0) return;
+    G.abilityCd = G.leader.cd;
+    document.getElementById('leader-ability-btn').classList.add('cooldown');
+
+    const L = G.leader;
+    switch(L.name) {
+        case 'Pericles':
+            G.cities.forEach(c=>{ if(c.faction===G.player){c.garrison+=10;c.hp=Math.min(c.maxHp,c.hp+30);} });
+            toast('Pericles: Long Walls! All cities fortified.','diplo-toast'); break;
+        case 'Cleon':
+            G.units.forEach(u=>{ if(u.faction===G.player)u.count+=3; });
+            toast('Cleon: Aggressive Decree! Troops reinforced!','war-toast'); break;
+        case 'Alcibiades': {
+            const neutrals = G.cities.filter(c=>c.faction==='neutral');
+            if(neutrals.length>0){
+                const t=neutrals[Math.floor(Math.random()*neutrals.length)];
+                t.faction=G.player; t.loyalty=40; delete G.diplo[t.id];
+                toast(`Alcibiades wins over ${t.name}!`,'diplo-toast');
+            } break;
+        }
+        case 'Brasidas':
+            G.units.forEach(u=>{ if(u.faction===G.player)u.speed*=2; });
+            setTimeout(()=>{ if(G) G.units.forEach(u=>{ if(u.faction===G.player)u.speed=UTYPES[u.type].spd; }); },15000);
+            toast('Brasidas: Lightning Strike! Double speed!','war-toast'); break;
+        case 'Nicias':
+            G.cities.forEach(c=>{ if(c.faction===G.player)c.hp=c.maxHp; });
+            G.res.gold+=100; G.res.food+=80;
+            toast('Nicias: Peace Overture! Cities healed, +100g +80f','diplo-toast'); break;
+        case 'Lysander': {
+            const harbors = G.cities.filter(c=>c.faction===G.player && c.buildings.includes('harbor'));
+            harbors.forEach(c=>spawnUnit('trireme',c.id,G.player));
+            toast(`Lysander: Naval Mastery! ${harbors.length} free triremes!`,'war-toast'); break;
+        }
+    }
+}
+
+// =============================================================================
+// VICTORY / DEFEAT
+// =============================================================================
+function checkVictory() {
+    const pc = G.cities.filter(c=>c.faction===G.player).length;
+    const ec = G.cities.filter(c=>c.faction===G.enemy).length;
+    const eCap = G.cities.find(c=>c.capital && c.faction===G.enemy);
+    const pCap = G.cities.find(c=>c.capital && c.faction===G.player);
+
+    if (pc >= CONFIG.WIN_CITIES || (!eCap && ec===0)) endGame(true);
+    if (ec >= CONFIG.WIN_CITIES || !pCap) endGame(false);
+}
+
+function endGame(win) {
+    G.over = true;
+    paused = true;
+    const es = document.getElementById('end-screen');
+    document.getElementById('end-title').textContent = win ? 'VICTORY' : 'DEFEAT';
+    document.getElementById('end-text').textContent = win
+        ? `You have achieved hegemony over Greece! Your strategy as ${G.player==='athens'?'Athens':'Sparta'} prevailed.`
+        : `Your power has crumbled. In the anarchic world of states, there is no mercy for the weak.`;
+    document.getElementById('end-quote').textContent = win
+        ? '"The strong do what they can and the weak suffer what they must."'
+        : '"War is a stern teacher." — Thucydides';
+    es.className = win ? 'active victory' : 'active defeat';
+    es.style.display = 'flex';
+}
+
+// =============================================================================
+// UI
+// =============================================================================
+function updateUI() {
+    if (!G) return;
+    document.getElementById('res-gold').textContent = Math.floor(G.res.gold);
+    document.getElementById('res-food').textContent = Math.floor(G.res.food);
+    document.getElementById('res-manpower').textContent = Math.floor(G.res.manpower);
+    document.getElementById('rate-gold').textContent = `(+${G.rates.gold})`;
+    document.getElementById('rate-food').textContent = `(+${G.rates.food})`;
+    document.getElementById('rate-manpower').textContent = `(+${G.rates.manpower})`;
+    document.getElementById('year-display').textContent = `${G.year} BC`;
+    document.getElementById('leader-name').textContent = `${G.leader.icon} ${G.leader.name}`;
+
+    updateSelPanel();
+    updateActPanel();
+}
+
+function updateSelPanel() {
+    const title = document.getElementById('sel-title');
+    const info = document.getElementById('sel-info');
+
+    if (sel.city) {
+        const c = sel.city;
+        const f = c.faction==='neutral'?'Neutral':c.faction==='athens'?'Athenian':'Spartan';
+        const unitsHere = G.units.filter(u=>u.cityId===c.id && u.faction===G.player);
+        title.textContent = `${c.name} (${f})`;
+        let h = `<div class="sel-row"><span class="sel-label">Garrison:</span><span class="sel-val">${c.garrison}</span></div>`;
+        h += `<div class="sel-row"><span class="sel-label">Pop:</span><span class="sel-val">${c.pop}</span></div>`;
+        h += `<div class="sel-row"><span class="sel-label">HP:</span><span class="sel-val">${c.hp}/${c.maxHp}</span></div>`;
+        h += `<div class="sel-row"><span class="sel-label">Buildings:</span><span class="sel-val">${c.buildings.join(', ')||'None'}</span></div>`;
+        if (c.prod) {
+            const pct = Math.floor((c.prodTime/c.prodTotal)*100);
+            h += `<div class="sel-row"><span class="sel-label">Training:</span><span class="sel-val" style="color:#c9a84c">${UTYPES[c.prod].name} ${pct}%</span></div>`;
+        }
+        if (unitsHere.length > 0) {
+            h += `<div style="margin-top:6px;border-top:1px solid #2a2018;padding-top:4px">`;
+            h += `<div style="font-size:0.8em;color:#6a5a3a;margin-bottom:3px">YOUR UNITS HERE:</div>`;
+            unitsHere.forEach(u => {
+                const ut = UTYPES[u.type];
+                const isSel = sel.unit && sel.unit.id === u.id;
+                h += `<div style="cursor:pointer;padding:2px 4px;border-radius:3px;margin:1px 0;${isSel?'background:#2a2218;border:1px solid #c9a84c':'border:1px solid transparent'}" onclick="selectUnit(${u.id})">${ut.icon} ${ut.name} x${u.count}</div>`;
+            });
+            h += `</div>`;
+        }
+        if (c.faction === G.player) {
+            h += `<div id="sel-help" style="margin-top:6px;color:#5a4a3a;font-style:italic;font-size:0.82em">Use action panel to train units. Click a unit above, then pick a destination.</div>`;
+        } else if (c.faction === 'neutral') {
+            h += `<div id="sel-help" style="margin-top:6px;color:#5a4a3a;font-style:italic;font-size:0.82em">Open Diplomacy (D key) to influence this city, or send troops to conquer it.</div>`;
+        } else {
+            h += `<div id="sel-help" style="margin-top:6px;color:#5a4a3a;font-style:italic;font-size:0.82em">Enemy territory. Send units here to attack!</div>`;
+        }
+        info.innerHTML = h;
+    } else if (sel.unit) {
+        const u = sel.unit;
+        const ut = UTYPES[u.type];
+        title.textContent = `${ut.icon} ${ut.name} (x${u.count})`;
+        let h = `<div class="sel-row"><span class="sel-label">ATK:</span><span class="sel-val">${ut.atk}</span></div>`;
+        h += `<div class="sel-row"><span class="sel-label">DEF:</span><span class="sel-val">${ut.def}</span></div>`;
+        h += `<div class="sel-row"><span class="sel-label">SPD:</span><span class="sel-val">${ut.spd}</span></div>`;
+        h += `<div class="sel-row"><span class="sel-label">Status:</span><span class="sel-val">${u.cityId ? 'Stationed at ' + (cityById(u.cityId)?.name||'?') : 'Moving...'}</span></div>`;
+        if (ut.strong) h += `<div class="sel-row"><span class="sel-label">Strong vs:</span><span class="sel-val" style="color:#6a9a6a">${UTYPES[ut.strong].name}</span></div>`;
+        if (ut.weak) h += `<div class="sel-row"><span class="sel-label">Weak vs:</span><span class="sel-val" style="color:#9a4a4a">${UTYPES[ut.weak].name}</span></div>`;
+        h += `<div id="sel-help" style="margin-top:6px;color:#5a4a3a;font-style:italic;font-size:0.82em">Use action panel buttons to move this unit to a connected city.</div>`;
+        info.innerHTML = h;
+    } else {
+        title.textContent = 'No Selection';
+        info.innerHTML = `<div id="sel-help" style="color:#5a4a3a;font-style:italic">Left-click a city to select it. Train units from your cities, then send them to conquer!</div>`;
+    }
+}
+
+function updateActPanel() {
+    const panel = document.getElementById('action-panel');
+    panel.innerHTML = '';
+
+    if (sel.city && sel.city.faction === G.player && !sel.unit) {
+        // BUILD UNITS
+        Object.entries(UTYPES).forEach(([key, ut]) => {
+            const canBuild = ut.move!=='sea' || sel.city.buildings.includes('harbor');
+            const canAfford = G.res.gold>=ut.cost.gold && G.res.food>=ut.cost.food && G.res.manpower>=ut.cost.manpower;
+            const btn = document.createElement('div');
+            btn.className = `action-btn ${(!canBuild||!canAfford||sel.city.prod)?'disabled':''}`;
+            btn.innerHTML = `<span class="btn-icon">${ut.icon}</span>Train ${ut.name}<span class="btn-cost">${ut.cost.gold}g ${ut.cost.food}f ${ut.cost.manpower}m</span>`;
+            if (canBuild && canAfford && !sel.city.prod) {
+                btn.onclick = () => buildUnit(key, sel.city.id);
+            }
+            panel.appendChild(btn);
+        });
+    } else if (sel.unit && sel.unit.faction === G.player && sel.unit.cityId) {
+        // MOVE UNIT
+        const neighbors = getNeighbors(sel.unit.cityId);
+        neighbors.forEach(nId => {
+            const city = cityById(nId);
+            if (!city) return;
+            const rt = getRouteType(sel.unit.cityId, nId);
+            const isEnemy = city.faction !== G.player && city.faction !== 'neutral';
+            const isNeutral = city.faction === 'neutral';
+            const fc = city.faction==='athens'?COLORS.athens:city.faction==='sparta'?COLORS.sparta:COLORS.neutral;
+            const btn = document.createElement('div');
+            btn.className = `action-btn ${isEnemy?'attack-btn':'move-btn'}`;
+            btn.innerHTML = `<span class="btn-icon" style="color:${fc}">${isEnemy?'⚔️':'📍'}</span>${city.name}<span class="btn-cost">${rt} route${isEnemy?' (ATTACK)':''}</span>`;
+            btn.onclick = () => {
+                sendUnit(sel.unit, nId);
+                sel.unit = null; // deselect after sending
+            };
+            panel.appendChild(btn);
+        });
+
+        // Also show "Stay" / deselect
+        const stayBtn = document.createElement('div');
+        stayBtn.className = 'action-btn';
+        stayBtn.innerHTML = `<span class="btn-icon">🏠</span>Cancel`;
+        stayBtn.onclick = () => { sel.unit = null; };
+        panel.appendChild(stayBtn);
+    } else {
+        panel.innerHTML = '<div style="color:#4a3a2a;font-style:italic;padding:15px;font-size:0.85em">Select one of your cities to train units, or select a unit to move it.</div>';
+    }
+}
+
+function selectUnit(uid) {
+    const u = G.units.find(u=>u.id===uid);
+    if (u) { sel.unit = u; }
+}
+
+// =============================================================================
+// INPUT
+// =============================================================================
+function initInput() {
+    canvas.addEventListener('mousedown', onDown);
+    canvas.addEventListener('mousemove', onMove);
+    canvas.addEventListener('mouseup', onUp);
+    canvas.addEventListener('wheel', onWheel);
+    canvas.addEventListener('contextmenu', e=>e.preventDefault());
+    mmCanvas.addEventListener('click', onMinimap);
+    document.addEventListener('keydown', onKey);
+}
+
+function onDown(e) {
+    const world = s2w(e.clientX, e.clientY);
+
+    // RIGHT CLICK = pan start OR move unit
+    if (e.button === 2) {
+        if (sel.unit && sel.unit.faction === G.player && sel.unit.cityId) {
+            // Find nearest city to right-click
+            let best = null, bestD = Infinity;
+            G.cities.forEach(c => {
+                const d = Math.hypot(c.x - world.x, c.y - world.y);
+                if (d < bestD) { bestD = d; best = c; }
+            });
+            if (best && bestD < 60/cam.zoom) {
+                sendUnit(sel.unit, best.id);
+                sel.unit = null;
+                return;
+            }
+        }
+        // Otherwise start camera pan
+        dragOrig = { mx: e.clientX, my: e.clientY, cx: cam.x, cy: cam.y };
+        dragging = true;
+        return;
+    }
+
+    // MIDDLE CLICK = always pan
+    if (e.button === 1) {
+        dragOrig = { mx: e.clientX, my: e.clientY, cx: cam.x, cy: cam.y };
+        dragging = true;
+        return;
+    }
+
+    // LEFT CLICK = select
+    // Priority: units at clicked city > city > moving units > deselect
+
+    // Check if clicked a city
+    let clickedCity = null;
+    G.cities.forEach(c => {
+        if (Math.hypot(c.x - world.x, c.y - world.y) < CONFIG.CITY_R + 8) clickedCity = c;
+    });
+
+    if (clickedCity) {
+        sel.city = clickedCity;
+        sel.unit = null; // reset unit selection; user picks from list
+        return;
+    }
+
+    // Check if clicked a moving unit (not at city)
+    let clickedUnit = null;
+    G.units.forEach(u => {
+        if (u.cityId) return;
+        if (Math.hypot(u.x - world.x, u.y - world.y) < CONFIG.UNIT_R + 8) clickedUnit = u;
+    });
+
+    if (clickedUnit) {
+        sel.unit = clickedUnit;
+        sel.city = null;
+        return;
+    }
+
+    // Deselect
+    sel.city = null;
+    sel.unit = null;
+}
+
+function onMove(e) {
+    if (dragging && dragOrig) {
+        cam.x = dragOrig.cx - (e.clientX - dragOrig.mx) / cam.zoom;
+        cam.y = dragOrig.cy - (e.clientY - dragOrig.my) / cam.zoom;
+        return;
+    }
+
+    // Hover
+    if (!G) return;
+    const world = s2w(e.clientX, e.clientY);
+    hover.city = null;
+    G.cities.forEach(c => {
+        if (Math.hypot(c.x - world.x, c.y - world.y) < CONFIG.CITY_R + 8) hover.city = c;
+    });
+
+    const tip = document.getElementById('tooltip');
+    if (hover.city) {
+        const h = hover.city;
+        tip.style.display = 'block';
+        tip.style.left = (e.clientX+15)+'px';
+        tip.style.top = (e.clientY+15)+'px';
+        const f = h.faction==='neutral'?'Neutral':h.faction==='athens'?'Athenian':'Spartan';
+        tip.innerHTML = `<strong>${h.name}</strong> (${f})<br>${h.desc}<br>Garrison: ${h.garrison} | HP: ${h.hp}/${h.maxHp}`;
+    } else {
+        tip.style.display = 'none';
+    }
+}
+
+function onUp() { dragging = false; dragOrig = null; }
+
+function onWheel(e) {
+    const f = e.deltaY > 0 ? 0.9 : 1.1;
+    cam.zoom = Math.max(0.4, Math.min(2.5, cam.zoom * f));
+    e.preventDefault();
+}
+
+function onMinimap(e) {
+    const rect = mmCanvas.getBoundingClientRect();
+    const s = Math.min(200/CONFIG.MAP_W, 140/CONFIG.MAP_H);
+    cam.x = (e.clientX - rect.left) / s;
+    cam.y = (e.clientY - rect.top) / s;
+}
+
+function onKey(e) {
+    if (e.key === ' ' || e.key === 'Escape') { togglePause(); e.preventDefault(); }
+    if (e.key === 'd' || e.key === 'D' || e.key === 'Tab') { toggleDiplomacy(); e.preventDefault(); }
+    // Number keys for quick unit build
+    if (sel.city && sel.city.faction === G.player && !sel.unit && !sel.city.prod) {
+        const keys = {'1':'hoplite','2':'peltast','3':'cavalry','4':'trireme'};
+        if (keys[e.key]) { buildUnit(keys[e.key], sel.city.id); e.preventDefault(); }
+    }
+}
+
+// =============================================================================
+// CONTROLS
+// =============================================================================
+function togglePause() {
+    paused = !paused;
+    document.getElementById('pause-btn').textContent = paused ? '▶ Resume' : '⏸ Pause';
+}
+
+function cycleSpeed() {
+    spdIdx = (spdIdx+1) % CONFIG.SPEEDS.length;
+    document.getElementById('speed-btn').textContent = `${CONFIG.SPEEDS[spdIdx]}x`;
+}
+
+// =============================================================================
+// LEADER SELECT
+// =============================================================================
+function showLeaderSelect(faction) {
+    const leaders = Object.entries(LEADERS).filter(([k,l]) => l.faction===faction || l.name==='Alcibiades');
+
+    const ov = document.getElementById('event-overlay');
+    document.getElementById('event-title').textContent = 'Choose Your Strategos';
+    document.getElementById('event-text').textContent = 'Each leader reflects a different approach to power in international politics.';
+    document.getElementById('event-quote-block').style.display = 'none';
+    const ins = document.getElementById('event-insight');
+    ins.innerHTML = '<strong>IR Realism:</strong> Leadership matters — hawks vs doves, idealists vs pragmatists. But structural pressures of the anarchic system remain paramount.';
+    ins.style.display = 'block';
+
+    const ch = document.getElementById('event-choices');
+    ch.innerHTML = '';
+    leaders.forEach(([key, leader]) => {
+        const btn = document.createElement('button');
+        btn.className = 'event-choice-btn';
+        btn.style.minWidth = '140px';
+        btn.innerHTML = `${leader.icon} ${leader.name}<br><small style="color:#8a7a5a">${leader.desc}</small>`;
+        btn.onclick = () => {
+            G.leader = { ...leader };
+            ov.classList.remove('active');
+            paused = false;
+            document.getElementById('pause-btn').textContent = '⏸ Pause';
+        };
+        ch.appendChild(btn);
+    });
+    ov.classList.add('active');
+}
+
+// =============================================================================
+// START
+// =============================================================================
+function startGame(faction) {
+    G = createState(faction);
+    initDiplo(G);
+
+    document.getElementById('title-screen').classList.add('hidden');
+    setTimeout(() => {
+        document.getElementById('title-screen').style.display = 'none';
+        document.getElementById('game-container').classList.add('active');
+
+        canvas = document.getElementById('game-canvas');
+        ctx = canvas.getContext('2d');
+        mmCanvas = document.getElementById('minimap-canvas');
+        mmCtx = mmCanvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        mmCanvas.width = 200;
+        mmCanvas.height = 140;
+        window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+
+        initInput();
+
+        // Center on capital
+        const cap = G.cities.find(c=>c.faction===faction && c.capital);
+        if (cap) { cam.x = cap.x; cam.y = cap.y; }
+
+        // Starting units
+        G.cities.forEach(city => {
+            if (city.faction === faction || city.faction === G.enemy) {
+                spawnUnit('hoplite', city.id, city.faction);
+                if (city.buildings.includes('harbor')) spawnUnit('trireme', city.id, city.faction);
+            }
+        });
+
+        // Opening quote
+        triggerQuote('start');
+
+        // Leader select (pauses game)
+        paused = true;
+        showLeaderSelect(faction);
+
+        lastFrame = performance.now();
+        requestAnimationFrame(loop);
+    }, 800);
+}
+</script>
+<script>
+/* === MOBILE CANVAS RESIZE === */
+(function() {
+  function resizeAllCanvases() {
+    var canvases = document.querySelectorAll('canvas');
+    canvases.forEach(function(c) {
+      if (c.id === 'minimap-canvas' || c.id === 'minimap' || c.id === 'particles' || c.id === 'sim-canvas' || c.id === 'journalCanvas') return;
+      if (c.getAttribute('data-no-resize')) return;
+      var parent = c.parentElement;
+      if (parent && parent.tagName !== 'BODY' && parent.id !== 'ui-overlay') return;
+      if (c.style.width && c.style.width !== '100%' && !c.style.width.includes('vw')) {
+        // Only resize game canvases that fill viewport
+        if (c.width > 400 || !c.width) {
+          c.width = window.innerWidth;
+          c.height = window.innerHeight;
+        }
+      }
+    });
+  }
+  // Don't auto-resize - games handle their own canvas sizing
+  // Just add touch support
+  
+  // Add touch-to-mouse event translation for canvases
+  document.querySelectorAll('canvas').forEach(function(canvas) {
+    canvas.addEventListener('touchstart', function(e) {
+      if (e.target.tagName === 'CANVAS') {
+        var touch = e.touches[0];
+        var mouseEvent = new MouseEvent('mousedown', {
+          clientX: touch.clientX, clientY: touch.clientY,
+          bubbles: true
+        });
+        e.target.dispatchEvent(mouseEvent);
+      }
+    }, {passive: false});
+    
+    canvas.addEventListener('touchmove', function(e) {
+      if (e.target.tagName === 'CANVAS') {
+        e.preventDefault();
+        var touch = e.touches[0];
+        var mouseEvent = new MouseEvent('mousemove', {
+          clientX: touch.clientX, clientY: touch.clientY,
+          bubbles: true
+        });
+        e.target.dispatchEvent(mouseEvent);
+      }
+    }, {passive: false});
+    
+    canvas.addEventListener('touchend', function(e) {
+      if (e.target.tagName === 'CANVAS') {
+        var mouseEvent = new MouseEvent('mouseup', { bubbles: true });
+        e.target.dispatchEvent(mouseEvent);
+      }
+    }, {passive: false});
+  });
+})();
+/* === END MOBILE CANVAS === */</script>
+</body>
+</html>

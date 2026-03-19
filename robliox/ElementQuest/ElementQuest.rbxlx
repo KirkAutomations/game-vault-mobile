@@ -1,0 +1,2257 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="4">
+	<Meta name="ExplicitAutoJoints">true</Meta>
+	<External>null</External>
+	<External>nil</External>
+	<Item class="Workspace" referent="RBX0">
+		<Properties>
+			<string name="Name">Workspace</string>
+		</Properties>
+	</Item>
+	<Item class="Players" referent="RBX1">
+		<Properties>
+			<string name="Name">Players</string>
+		</Properties>
+	</Item>
+	<Item class="Lighting" referent="RBX2">
+		<Properties>
+			<string name="Name">Lighting</string>
+			<token name="Technology">2</token>
+			<Color3 name="Ambient">
+				<R>0.3</R>
+				<G>0.3</G>
+				<B>0.3</B>
+			</Color3>
+			<Color3 name="OutdoorAmbient">
+				<R>0.4</R>
+				<G>0.4</G>
+				<B>0.45</B>
+			</Color3>
+			<float name="Brightness">2</float>
+			<float name="EnvironmentDiffuseScale">0.5</float>
+			<float name="EnvironmentSpecularScale">0.5</float>
+			<string name="ClockTime">14</string>
+			<float name="GeographicLatitude">40</float>
+		</Properties>
+		<Item class="Atmosphere" referent="RBX2A">
+			<Properties>
+				<string name="Name">Atmosphere</string>
+				<float name="Density">0.3</float>
+				<float name="Offset">0.25</float>
+				<Color3 name="Color">
+					<R>0.7</R>
+					<G>0.75</G>
+					<B>0.85</B>
+				</Color3>
+				<Color3 name="Decay">
+					<R>0.9</R>
+					<G>0.8</G>
+					<B>0.7</B>
+				</Color3>
+				<float name="Glare">0</float>
+				<float name="Haze">1</float>
+			</Properties>
+		</Item>
+		<Item class="BloomEffect" referent="RBX2B">
+			<Properties>
+				<string name="Name">Bloom</string>
+				<float name="Intensity">0.3</float>
+				<float name="Size">24</float>
+				<float name="Threshold">2</float>
+				<bool name="Enabled">true</bool>
+			</Properties>
+		</Item>
+	</Item>
+	<Item class="ReplicatedFirst" referent="RBX3">
+		<Properties>
+			<string name="Name">ReplicatedFirst</string>
+		</Properties>
+	</Item>
+	<Item class="ReplicatedStorage" referent="RBX4">
+		<Properties>
+			<string name="Name">ReplicatedStorage</string>
+		</Properties>
+		<Item class="ModuleScript" referent="RBX4A">
+			<Properties>
+				<string name="Name">GameData</string>
+				<ProtectedString name="Source"><![CDATA[-- GameData Module: All educational content for Element Quest
+-- Place in ReplicatedStorage as a ModuleScript named "GameData"
+
+local GameData = {}
+
+---------------------------------------------------------------------------
+-- PERIODIC TABLE DATA (first 36 elements + notable heavier ones)
+---------------------------------------------------------------------------
+GameData.Elements = {
+	{number=1,  symbol="H",  name="Hydrogen",   category="Nonmetal",          color=Color3.fromRGB(255,255,255), fact="Lightest element; fuels stars through fusion."},
+	{number=2,  symbol="He", name="Helium",      category="Noble Gas",         color=Color3.fromRGB(217,255,255), fact="Second most abundant element in the universe."},
+	{number=3,  symbol="Li", name="Lithium",     category="Alkali Metal",      color=Color3.fromRGB(204,128,255), fact="Lightest metal; used in rechargeable batteries."},
+	{number=4,  symbol="Be", name="Beryllium",   category="Alkaline Earth",    color=Color3.fromRGB(194,255,0),   fact="Very light and strong; used in aerospace."},
+	{number=5,  symbol="B",  name="Boron",       category="Metalloid",         color=Color3.fromRGB(255,181,181), fact="Essential for plant growth and used in glass."},
+	{number=6,  symbol="C",  name="Carbon",      category="Nonmetal",          color=Color3.fromRGB(144,144,144), fact="Basis of all known life; forms diamonds and graphite."},
+	{number=7,  symbol="N",  name="Nitrogen",    category="Nonmetal",          color=Color3.fromRGB(48,80,248),   fact="Makes up 78% of Earth's atmosphere."},
+	{number=8,  symbol="O",  name="Oxygen",      category="Nonmetal",          color=Color3.fromRGB(255,13,13),   fact="Essential for respiration; 21% of our atmosphere."},
+	{number=9,  symbol="F",  name="Fluorine",    category="Halogen",           color=Color3.fromRGB(144,224,80),  fact="Most reactive nonmetal; used in toothpaste."},
+	{number=10, symbol="Ne", name="Neon",        category="Noble Gas",         color=Color3.fromRGB(179,227,245), fact="Used in bright neon signs; glows red-orange."},
+	{number=11, symbol="Na", name="Sodium",      category="Alkali Metal",      color=Color3.fromRGB(171,92,242),  fact="Reacts violently with water; essential nutrient."},
+	{number=12, symbol="Mg", name="Magnesium",   category="Alkaline Earth",    color=Color3.fromRGB(138,255,0),   fact="Burns with brilliant white light; found in bones."},
+	{number=13, symbol="Al", name="Aluminum",    category="Post-Transition",   color=Color3.fromRGB(191,166,166), fact="Most abundant metal in Earth's crust."},
+	{number=14, symbol="Si", name="Silicon",     category="Metalloid",         color=Color3.fromRGB(240,200,160), fact="Key component of computer chips and sand."},
+	{number=15, symbol="P",  name="Phosphorus",  category="Nonmetal",          color=Color3.fromRGB(255,128,0),   fact="Glows in the dark; essential for DNA and bones."},
+	{number=16, symbol="S",  name="Sulfur",      category="Nonmetal",          color=Color3.fromRGB(255,255,48),  fact="Known since ancient times; smells like rotten eggs."},
+	{number=17, symbol="Cl", name="Chlorine",    category="Halogen",           color=Color3.fromRGB(31,240,31),   fact="Used to purify water; green-yellow gas."},
+	{number=18, symbol="Ar", name="Argon",       category="Noble Gas",         color=Color3.fromRGB(128,209,227), fact="Third most abundant gas in atmosphere."},
+	{number=19, symbol="K",  name="Potassium",   category="Alkali Metal",      color=Color3.fromRGB(143,64,212),  fact="Essential for nerve function; found in bananas."},
+	{number=20, symbol="Ca", name="Calcium",     category="Alkaline Earth",    color=Color3.fromRGB(61,255,0),    fact="Builds strong bones and teeth."},
+	{number=21, symbol="Sc", name="Scandium",    category="Transition Metal",  color=Color3.fromRGB(230,230,230), fact="Used in aerospace alloys; very lightweight."},
+	{number=22, symbol="Ti", name="Titanium",    category="Transition Metal",  color=Color3.fromRGB(191,194,199), fact="Strong as steel but 45% lighter."},
+	{number=23, symbol="V",  name="Vanadium",    category="Transition Metal",  color=Color3.fromRGB(166,166,171), fact="Named after Norse goddess of beauty."},
+	{number=24, symbol="Cr", name="Chromium",    category="Transition Metal",  color=Color3.fromRGB(138,153,199), fact="Makes stainless steel stainless; very shiny."},
+	{number=25, symbol="Mn", name="Manganese",   category="Transition Metal",  color=Color3.fromRGB(156,122,199), fact="Essential for steel production."},
+	{number=26, symbol="Fe", name="Iron",        category="Transition Metal",  color=Color3.fromRGB(224,102,51),  fact="Most used metal on Earth; core of our planet."},
+	{number=27, symbol="Co", name="Cobalt",      category="Transition Metal",  color=Color3.fromRGB(240,144,160), fact="Used to make blue pigments since ancient Egypt."},
+	{number=28, symbol="Ni", name="Nickel",      category="Transition Metal",  color=Color3.fromRGB(80,208,80),   fact="Used in coins and rechargeable batteries."},
+	{number=29, symbol="Cu", name="Copper",      category="Transition Metal",  color=Color3.fromRGB(200,128,51),  fact="First metal used by humans; great conductor."},
+	{number=30, symbol="Zn", name="Zinc",        category="Transition Metal",  color=Color3.fromRGB(125,128,176), fact="Protects iron from rust; boosts immune system."},
+	{number=31, symbol="Ga", name="Gallium",     category="Post-Transition",   color=Color3.fromRGB(194,143,143), fact="Melts in your hand at 29.7 C (85.5 F)."},
+	{number=32, symbol="Ge", name="Germanium",   category="Metalloid",         color=Color3.fromRGB(102,143,143), fact="Used in fiber optics and infrared lenses."},
+	{number=33, symbol="As", name="Arsenic",     category="Metalloid",         color=Color3.fromRGB(189,128,227), fact="Known as a poison; used in semiconductors."},
+	{number=34, symbol="Se", name="Selenium",    category="Nonmetal",          color=Color3.fromRGB(255,161,0),   fact="Essential trace element; used in solar cells."},
+	{number=35, symbol="Br", name="Bromine",     category="Halogen",           color=Color3.fromRGB(166,41,41),   fact="Only nonmetal that is liquid at room temperature."},
+	{number=36, symbol="Kr", name="Krypton",     category="Noble Gas",         color=Color3.fromRGB(92,184,209),  fact="Not Superman's home planet; used in flash photography."},
+	-- Notable heavier elements
+	{number=47, symbol="Ag", name="Silver",      category="Transition Metal",  color=Color3.fromRGB(192,192,192), fact="Best conductor of electricity; used in jewelry."},
+	{number=79, symbol="Au", name="Gold",        category="Transition Metal",  color=Color3.fromRGB(255,209,35),  fact="Does not corrode; prized since ancient times."},
+	{number=82, symbol="Pb", name="Lead",        category="Post-Transition",   color=Color3.fromRGB(87,89,97),    fact="Very dense and soft; Romans used it for pipes."},
+	{number=92, symbol="U",  name="Uranium",     category="Actinide",          color=Color3.fromRGB(0,186,84),    fact="Fuel for nuclear power plants; slightly radioactive."},
+	{number=118,symbol="Og", name="Oganesson",   category="Noble Gas",         color=Color3.fromRGB(66,158,176),  fact="Heaviest known element; first synthesized in 2002."},
+}
+
+-- Category colors for the periodic table display
+GameData.CategoryColors = {
+	["Nonmetal"]          = Color3.fromRGB(160, 230, 160),
+	["Noble Gas"]         = Color3.fromRGB(160, 210, 255),
+	["Alkali Metal"]      = Color3.fromRGB(220, 160, 255),
+	["Alkaline Earth"]    = Color3.fromRGB(255, 240, 140),
+	["Metalloid"]         = Color3.fromRGB(255, 200, 160),
+	["Halogen"]           = Color3.fromRGB(140, 255, 200),
+	["Transition Metal"]  = Color3.fromRGB(255, 180, 180),
+	["Post-Transition"]   = Color3.fromRGB(200, 200, 200),
+	["Actinide"]          = Color3.fromRGB(200, 255, 200),
+}
+
+---------------------------------------------------------------------------
+-- PERIODIC TABLE QUIZ QUESTIONS
+---------------------------------------------------------------------------
+GameData.ElementQuizzes = {
+	{q="What is the lightest element?", choices={"Hydrogen","Helium","Lithium","Carbon"}, answer=1},
+	{q="Which element's symbol is 'Fe'?", choices={"Fluorine","Iron","Francium","Fermium"}, answer=2},
+	{q="What element makes up 78% of Earth's atmosphere?", choices={"Oxygen","Carbon Dioxide","Nitrogen","Argon"}, answer=3},
+	{q="Which element is essential for bones and teeth?", choices={"Iron","Calcium","Sodium","Potassium"}, answer=2},
+	{q="What is the symbol for Gold?", choices={"Go","Gd","Au","Ag"}, answer=3},
+	{q="Which element is used in rechargeable batteries?", choices={"Lead","Lithium","Neon","Argon"}, answer=2},
+	{q="What category does Helium belong to?", choices={"Halogen","Alkali Metal","Noble Gas","Nonmetal"}, answer=3},
+	{q="Which element glows in the dark?", choices={"Phosphorus","Chlorine","Zinc","Copper"}, answer=1},
+	{q="What is the most abundant metal in Earth's crust?", choices={"Iron","Copper","Aluminum","Gold"}, answer=3},
+	{q="Which element melts in your hand?", choices={"Mercury","Gallium","Cesium","Sodium"}, answer=2},
+	{q="What element is the basis of all known life?", choices={"Oxygen","Nitrogen","Carbon","Silicon"}, answer=3},
+	{q="Which element is named after a Norse goddess?", choices={"Thorium","Vanadium","Titanium","Scandium"}, answer=2},
+	{q="What element makes stainless steel 'stainless'?", choices={"Nickel","Iron","Chromium","Manganese"}, answer=3},
+	{q="What is the heaviest known element?", choices={"Uranium","Plutonium","Oganesson","Lawrencium"}, answer=3},
+	{q="Which element is liquid at room temperature (nonmetal)?", choices={"Mercury","Bromine","Gallium","Francium"}, answer=2},
+	{q="What element is used in bright signs that glow red-orange?", choices={"Argon","Xenon","Neon","Krypton"}, answer=3},
+	{q="Symbol 'Na' represents which element?", choices={"Nitrogen","Neon","Sodium","Nickel"}, answer=3},
+	{q="Which element was the first metal used by humans?", choices={"Iron","Bronze","Gold","Copper"}, answer=4},
+	{q="How many elements are on the modern periodic table?", choices={"108","112","118","126"}, answer=3},
+	{q="Who organized the first widely recognized periodic table?", choices={"Newton","Mendeleev","Einstein","Curie"}, answer=2},
+}
+
+---------------------------------------------------------------------------
+-- PELOPONNESIAN WAR DATA
+---------------------------------------------------------------------------
+GameData.WarChapters = {
+	{
+		title = "Origins of the Conflict",
+		year = "460-431 BC",
+		text = "The Peloponnesian War was fought between Athens and Sparta, the two most powerful Greek city-states. Athens led the Delian League, a naval alliance, while Sparta led the Peloponnesian League, a land-based coalition. Tensions grew as Athens used Delian League funds to build the Parthenon and expand its empire. Sparta feared Athens' growing power would upset the balance in Greece.",
+		image_desc = "Map of ancient Greece showing Athens and Sparta",
+	},
+	{
+		title = "Pericles and Athenian Democracy",
+		year = "461-429 BC",
+		text = "Pericles was Athens' greatest leader during this era. He championed democracy, letting all male citizens vote on laws. He built the Long Walls connecting Athens to its port of Piraeus, making the city nearly unassailable by land. His strategy was to avoid land battles with Sparta's superior army and rely on Athens' powerful navy instead.",
+		image_desc = "Pericles addressing the Athenian assembly",
+	},
+	{
+		title = "The Archidamian War (Phase 1)",
+		year = "431-421 BC",
+		text = "Named after Spartan King Archidamus II, this first phase saw Sparta invade Athenian territory each summer, burning crops. Athenians retreated behind their walls and used their navy to raid Spartan coasts. A devastating plague struck Athens in 430 BC, killing roughly one-third of the population, including Pericles himself in 429 BC.",
+		image_desc = "Spartan soldiers marching through farmland",
+	},
+	{
+		title = "The Peace of Nicias",
+		year = "421-415 BC",
+		text = "Both sides were exhausted. The Peace of Nicias was signed in 421 BC, meant to last 50 years. However, neither side fully honored it. Skirmishes continued, alliances shifted, and the ambitious Athenian politician Alcibiades pushed for aggressive expansion, setting the stage for the war's most dramatic chapter.",
+		image_desc = "Greek diplomats signing a peace treaty",
+	},
+	{
+		title = "The Sicilian Expedition",
+		year = "415-413 BC",
+		text = "Athens launched a massive naval expedition to conquer Syracuse in Sicily. Alcibiades, one of its leaders, defected to Sparta after being recalled to face charges. The expedition was a catastrophic disaster: Athens lost over 200 ships and tens of thousands of soldiers. It was the greatest military catastrophe in Athenian history.",
+		image_desc = "Athenian ships in the harbor of Syracuse",
+	},
+	{
+		title = "The Decelean War (Phase 2)",
+		year = "413-404 BC",
+		text = "Sparta, advised by Alcibiades, established a permanent fort at Decelea near Athens, cutting off supply routes. Persia began funding the Spartan navy. Many of Athens' allies revolted. The Spartan admiral Lysander won the decisive Battle of Aegospotami in 405 BC, destroying the Athenian fleet.",
+		image_desc = "Naval battle between Greek warships",
+	},
+	{
+		title = "The Fall of Athens",
+		year = "404 BC",
+		text = "With its fleet destroyed and under siege, Athens surrendered in 404 BC. Sparta forced Athens to tear down the Long Walls, give up its navy, and accept an oligarchic government known as the Thirty Tyrants. The golden age of Athenian democracy was over. The war lasted 27 years and reshaped the Greek world forever.",
+		image_desc = "The Long Walls of Athens being torn down",
+	},
+	{
+		title = "Legacy and Lessons",
+		year = "After 404 BC",
+		text = "The historian Thucydides wrote the definitive account of the war, creating one of history's first works of political analysis. He showed how fear, honor, and self-interest drive nations to conflict. The war weakened all Greek city-states, eventually allowing Macedon under Philip II and Alexander the Great to conquer Greece.",
+		image_desc = "Thucydides writing his historical account",
+	},
+}
+
+GameData.WarQuizzes = {
+	{q="Which two city-states fought the Peloponnesian War?", choices={"Athens & Thebes","Athens & Sparta","Sparta & Corinth","Rome & Athens"}, answer=2},
+	{q="Who was the famous leader of Athens during the early war?", choices={"Socrates","Alexander","Pericles","Leonidas"}, answer=3},
+	{q="What killed roughly a third of Athens' population?", choices={"Famine","Earthquake","A plague","Spartan attack"}, answer=3},
+	{q="How long was the Peace of Nicias supposed to last?", choices={"10 years","25 years","50 years","100 years"}, answer=3},
+	{q="Where did Athens send its disastrous expedition?", choices={"Persia","Egypt","Sicily","Crete"}, answer=3},
+	{q="Who wrote the famous account of the Peloponnesian War?", choices={"Homer","Herodotus","Thucydides","Plato"}, answer=3},
+	{q="What did Sparta force Athens to tear down after losing?", choices={"The Parthenon","The Long Walls","The Agora","The Acropolis"}, answer=2},
+	{q="Which empire funded Sparta's navy in the later war?", choices={"Rome","Egypt","Persia","Carthage"}, answer=3},
+	{q="What was Sparta's main military strength?", choices={"Navy","Cavalry","Land army","Siege weapons"}, answer=3},
+	{q="What politician defected from Athens to Sparta?", choices={"Nicias","Alcibiades","Demosthenes","Cleon"}, answer=2},
+	{q="What was the decisive naval battle that ended the war?", choices={"Salamis","Marathon","Aegospotami","Thermopylae"}, answer=3},
+	{q="What government replaced Athenian democracy after defeat?", choices={"The Senate","The Thirty Tyrants","The Council","Spartan Kings"}, answer=2},
+}
+
+---------------------------------------------------------------------------
+-- GINGERBREAD MAN DATA
+---------------------------------------------------------------------------
+GameData.GingerbreadChapters = {
+	{
+		title = "The Baking",
+		text = "Once upon a time, a little old woman and a little old man lived in a cottage. One day, the woman decided to bake a gingerbread man. She mixed flour, ginger, sugar, and spices, shaped him carefully with raisin eyes and an icing smile, then placed him in the oven.",
+		obstacle = "Oven Escape - Jump over the hot steam vents!",
+	},
+	{
+		title = "The Escape",
+		text = "When the oven door opened, the gingerbread man jumped out and ran! 'Stop! Stop!' cried the old woman and old man. But the gingerbread man shouted: 'Run, run, as fast as you can! You can't catch me, I'm the Gingerbread Man!'",
+		obstacle = "Kitchen Run - Dodge the rolling pins and flour bags!",
+	},
+	{
+		title = "The Farmyard Chase",
+		text = "The gingerbread man ran past a cow who said 'Stop! I want to eat you!' Then past a horse who tried to catch him. But the gingerbread man was too fast for them all, and he kept singing his famous song as he ran.",
+		obstacle = "Farm Dash - Run through the farmyard avoiding animals!",
+	},
+	{
+		title = "The Fox at the River",
+		text = "The gingerbread man came to a wide river. A sly fox appeared and offered to carry him across. 'Jump on my tail,' said the fox. As the water got deeper, the fox said 'Climb onto my back... now my head... now my nose.'",
+		obstacle = "River Crossing - Jump across the lily pads!",
+	},
+	{
+		title = "The Lesson",
+		text = "SNAP! The fox flipped the gingerbread man into the air and gobbled him up! The moral: overconfidence can be your downfall, and not everyone who offers help has good intentions. Sometimes it's wise to be cautious, even when you feel unstoppable.",
+		obstacle = "Final Quiz - Answer questions about the story!",
+	},
+}
+
+GameData.GingerbreadQuizzes = {
+	{q="Who baked the gingerbread man?", choices={"A princess","A little old woman","A baker","A witch"}, answer=2},
+	{q="What did the gingerbread man shout while running?", choices={"Help me!","Catch me if you can!","Run run as fast as you can!","I'm free!"}, answer=3},
+	{q="Which animals chased the gingerbread man?", choices={"Dog and cat","Cow and horse","Lion and bear","Pig and sheep"}, answer=2},
+	{q="Who offered to carry him across the river?", choices={"A turtle","A duck","A frog","A fox"}, answer=4},
+	{q="What happened to the gingerbread man at the end?", choices={"He escaped","He melted","The fox ate him","He became real"}, answer=3},
+	{q="What is the moral of the story?", choices={"Always run fast","Don't trust everyone","Never bake cookies","Rivers are dangerous"}, answer=2},
+	{q="What gave the gingerbread man his eyes?", choices={"Chocolate chips","Candy buttons","Raisins","Frosting"}, answer=3},
+	{q="Where did the fox tell him to climb last?", choices={"His tail","His back","His head","His nose"}, answer=4},
+}
+
+return GameData]]></ProtectedString>
+			</Properties>
+		</Item>
+		<Item class="ModuleScript" referent="RBX4B">
+			<Properties>
+				<string name="Name">GameConfig</string>
+				<ProtectedString name="Source"><![CDATA[-- GameConfig Module: Shared configuration constants
+-- Place in ReplicatedStorage as a ModuleScript named "GameConfig"
+
+local GameConfig = {}
+
+-- Zone positions in the hub world
+GameConfig.HubCenter       = Vector3.new(0, 5, 0)
+GameConfig.LabPortalPos    = Vector3.new(-60, 5, 0)
+GameConfig.WarPortalPos    = Vector3.new(60, 5, 0)
+GameConfig.GingerPortalPos = Vector3.new(0, 5, -60)
+
+-- Zone spawn locations
+GameConfig.LabSpawn    = Vector3.new(-60, 5, -80)
+GameConfig.WarSpawn    = Vector3.new(60, 5, -80)
+GameConfig.GingerSpawn = Vector3.new(0, 5, -150)
+GameConfig.HubSpawn    = Vector3.new(0, 10, 30)
+
+-- Points awarded
+GameConfig.QuizCorrectPoints  = 10
+GameConfig.QuizWrongPoints    = 0
+GameConfig.ObstacleCompletePoints = 25
+GameConfig.ChapterReadPoints  = 5
+
+-- Colors
+GameConfig.Colors = {
+	HubFloor       = Color3.fromRGB(200, 200, 200),
+	LabPortal      = Color3.fromRGB(0, 200, 255),
+	WarPortal      = Color3.fromRGB(255, 80, 80),
+	GingerPortal   = Color3.fromRGB(180, 120, 60),
+	CorrectAnswer  = Color3.fromRGB(80, 200, 80),
+	WrongAnswer    = Color3.fromRGB(200, 80, 80),
+	ButtonNormal   = Color3.fromRGB(60, 60, 80),
+	ButtonHover    = Color3.fromRGB(80, 80, 110),
+	TextPrimary    = Color3.fromRGB(255, 255, 255),
+	TextSecondary  = Color3.fromRGB(200, 200, 200),
+	Gold           = Color3.fromRGB(255, 215, 0),
+}
+
+return GameConfig]]></ProtectedString>
+			</Properties>
+		</Item>
+	</Item>
+	<Item class="ServerScriptService" referent="RBX5">
+		<Properties>
+			<string name="Name">ServerScriptService</string>
+		</Properties>
+		<Item class="ModuleScript" referent="RBX5A">
+			<Properties>
+				<string name="Name">WorldBuilder</string>
+				<ProtectedString name="Source"><![CDATA[-- WorldBuilder: Generates the entire game world (hub, zones, obstacles)
+-- Place in ServerScriptService as a Script named "WorldBuilder"
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GameData = require(ReplicatedStorage:WaitForChild("GameData"))
+local GameConfig = require(ReplicatedStorage:WaitForChild("GameConfig"))
+
+local WorldBuilder = {}
+
+---------------------------------------------------------------------------
+-- UTILITY HELPERS
+---------------------------------------------------------------------------
+local function makePart(props)
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.Size = props.Size or Vector3.new(4,4,4)
+	p.Position = props.Position or Vector3.new(0,0,0)
+	p.Color = props.Color or Color3.fromRGB(200,200,200)
+	p.Material = props.Material or Enum.Material.SmoothPlastic
+	p.Name = props.Name or "Part"
+	p.CanCollide = (props.CanCollide ~= false)
+	p.Transparency = props.Transparency or 0
+	p.Parent = props.Parent or workspace
+	if props.Shape then p.Shape = props.Shape end
+	return p
+end
+
+local function makeText(parent, text, size, pos, color)
+	local bg = Instance.new("BillboardGui")
+	bg.Size = UDim2.new(size or 8, 0, size and size/3 or 3, 0)
+	bg.StudsOffset = Vector3.new(0, 3, 0)
+	bg.Adornee = parent
+	bg.Parent = parent
+	bg.AlwaysOnTop = true
+
+	local tl = Instance.new("TextLabel")
+	tl.Size = UDim2.new(1, 0, 1, 0)
+	tl.BackgroundTransparency = 1
+	tl.Text = text
+	tl.TextColor3 = color or Color3.new(1,1,1)
+	tl.TextScaled = true
+	tl.Font = Enum.Font.GothamBold
+	tl.Parent = bg
+	return bg
+end
+
+local function makeSpawn(pos, name)
+	local sp = Instance.new("SpawnLocation")
+	sp.Anchored = true
+	sp.Position = pos
+	sp.Size = Vector3.new(8, 1, 8)
+	sp.Material = Enum.Material.Neon
+	sp.Color = Color3.fromRGB(100, 200, 255)
+	sp.Name = name or "SpawnLocation"
+	sp.CanCollide = true
+	sp.Parent = workspace
+	return sp
+end
+
+local function makeTouchPortal(pos, color, destPos, label)
+	local portal = makePart({
+		Size = Vector3.new(10, 15, 2),
+		Position = pos,
+		Color = color,
+		Material = Enum.Material.Neon,
+		Name = "Portal_" .. label,
+		Transparency = 0.3,
+		CanCollide = false,
+	})
+
+	-- Glow effect
+	local light = Instance.new("PointLight")
+	light.Color = color
+	light.Brightness = 2
+	light.Range = 20
+	light.Parent = portal
+
+	-- Label
+	makeText(portal, label, 10, nil, Color3.new(1,1,1))
+
+	-- Destination stored as attribute
+	portal:SetAttribute("DestX", destPos.X)
+	portal:SetAttribute("DestY", destPos.Y)
+	portal:SetAttribute("DestZ", destPos.Z)
+	portal:SetAttribute("IsPortal", true)
+
+	return portal
+end
+
+---------------------------------------------------------------------------
+-- HUB WORLD
+---------------------------------------------------------------------------
+function WorldBuilder.BuildHub()
+	local hubFolder = Instance.new("Folder")
+	hubFolder.Name = "HubWorld"
+	hubFolder.Parent = workspace
+
+	-- Main floor
+	makePart({
+		Size = Vector3.new(200, 2, 200),
+		Position = Vector3.new(0, 0, 0),
+		Color = GameConfig.Colors.HubFloor,
+		Material = Enum.Material.Marble,
+		Name = "HubFloor",
+		Parent = hubFolder,
+	})
+
+	-- Welcome sign
+	local sign = makePart({
+		Size = Vector3.new(30, 10, 2),
+		Position = Vector3.new(0, 15, 20),
+		Color = Color3.fromRGB(40, 40, 60),
+		Material = Enum.Material.SmoothPlastic,
+		Name = "WelcomeSign",
+		Parent = hubFolder,
+	})
+	makeText(sign, "ELEMENT QUEST\nHistory & Tales Academy", 20, nil, GameConfig.Colors.Gold)
+
+	-- Subtitle sign
+	local sub = makePart({
+		Size = Vector3.new(40, 4, 1),
+		Position = Vector3.new(0, 8, 20),
+		Color = Color3.fromRGB(40, 40, 60),
+		Name = "SubtitleSign",
+		Parent = hubFolder,
+	})
+	makeText(sub, "Walk into a portal to begin learning!", 15, nil, GameConfig.Colors.TextSecondary)
+
+	-- Spawn
+	makeSpawn(GameConfig.HubSpawn, "HubSpawn")
+
+	-- Three portals
+	makeTouchPortal(
+		GameConfig.LabPortalPos,
+		GameConfig.Colors.LabPortal,
+		GameConfig.LabSpawn,
+		"Periodic Table Lab"
+	)
+	makeTouchPortal(
+		GameConfig.WarPortalPos,
+		GameConfig.Colors.WarPortal,
+		GameConfig.WarSpawn,
+		"Peloponnesian War"
+	)
+	makeTouchPortal(
+		GameConfig.GingerPortalPos,
+		GameConfig.Colors.GingerPortal,
+		GameConfig.GingerSpawn,
+		"Gingerbread Trail"
+	)
+
+	-- Decorative columns
+	for i = -2, 2 do
+		for _, side in ipairs({-1, 1}) do
+			makePart({
+				Size = Vector3.new(4, 20, 4),
+				Position = Vector3.new(i * 25, 10, side * 40),
+				Color = Color3.fromRGB(220, 220, 240),
+				Material = Enum.Material.Marble,
+				Name = "Column",
+				Parent = hubFolder,
+			})
+		end
+	end
+end
+
+---------------------------------------------------------------------------
+-- PERIODIC TABLE LAB
+---------------------------------------------------------------------------
+function WorldBuilder.BuildLab()
+	local labFolder = Instance.new("Folder")
+	labFolder.Name = "PeriodicTableLab"
+	labFolder.Parent = workspace
+
+	-- Lab floor
+	makePart({
+		Size = Vector3.new(160, 2, 120),
+		Position = Vector3.new(-60, 0, -120),
+		Color = Color3.fromRGB(220, 230, 255),
+		Material = Enum.Material.SmoothPlastic,
+		Name = "LabFloor",
+		Parent = labFolder,
+	})
+
+	-- Lab walls
+	makePart({
+		Size = Vector3.new(2, 20, 120),
+		Position = Vector3.new(-139, 10, -120),
+		Color = Color3.fromRGB(200, 210, 240),
+		Material = Enum.Material.SmoothPlastic,
+		Name = "LabWallL",
+		Parent = labFolder,
+	})
+	makePart({
+		Size = Vector3.new(2, 20, 120),
+		Position = Vector3.new(19, 10, -120),
+		Color = Color3.fromRGB(200, 210, 240),
+		Material = Enum.Material.SmoothPlastic,
+		Name = "LabWallR",
+		Parent = labFolder,
+	})
+	makePart({
+		Size = Vector3.new(160, 20, 2),
+		Position = Vector3.new(-60, 10, -179),
+		Color = Color3.fromRGB(200, 210, 240),
+		Material = Enum.Material.SmoothPlastic,
+		Name = "LabWallBack",
+		Parent = labFolder,
+	})
+
+	-- Title
+	local labTitle = makePart({
+		Size = Vector3.new(40, 6, 1),
+		Position = Vector3.new(-60, 18, -178),
+		Color = Color3.fromRGB(0, 100, 200),
+		Material = Enum.Material.Neon,
+		Name = "LabTitle",
+		Parent = labFolder,
+	})
+	makeText(labTitle, "PERIODIC TABLE OF ELEMENTS", 18, nil, Color3.new(1,1,1))
+
+	-- Build element display blocks (first 36 in a grid)
+	-- Standard periodic table layout approximation
+	local startX = -130
+	local startZ = -170
+	local blockSize = 6
+	local gap = 1.5
+
+	-- Row/column layout for first 36 elements (simplified grid)
+	local periodicLayout = {
+		-- {element_index, row, col}
+		{1,  1, 1}, {2,  1, 18},
+		{3,  2, 1}, {4,  2, 2}, {5,  2, 13}, {6,  2, 14}, {7,  2, 15}, {8,  2, 16}, {9,  2, 17}, {10, 2, 18},
+		{11, 3, 1}, {12, 3, 2}, {13, 3, 13}, {14, 3, 14}, {15, 3, 15}, {16, 3, 16}, {17, 3, 17}, {18, 3, 18},
+		{19, 4, 1}, {20, 4, 2}, {21, 4, 3}, {22, 4, 4}, {23, 4, 5}, {24, 4, 6}, {25, 4, 7}, {26, 4, 8},
+		{27, 4, 9}, {28, 4, 10}, {29, 4, 11}, {30, 4, 12}, {31, 4, 13}, {32, 4, 14}, {33, 4, 15}, {34, 4, 16},
+		{35, 4, 17}, {36, 4, 18},
+	}
+
+	for _, layout in ipairs(periodicLayout) do
+		local elemIdx = layout[1]
+		local row = layout[2]
+		local col = layout[3]
+		local elem = GameData.Elements[elemIdx]
+		if elem then
+			local catColor = GameData.CategoryColors[elem.category] or Color3.fromRGB(180,180,180)
+			local pos = Vector3.new(
+				startX + (col - 1) * (blockSize + gap),
+				4 + (blockSize / 2),
+				startZ + (row - 1) * (blockSize + gap)
+			)
+
+			local block = makePart({
+				Size = Vector3.new(blockSize, blockSize, blockSize),
+				Position = pos,
+				Color = catColor,
+				Material = Enum.Material.SmoothPlastic,
+				Name = "Element_" .. elem.symbol,
+				Parent = labFolder,
+			})
+
+			-- Element info billboard
+			local bg = Instance.new("BillboardGui")
+			bg.Size = UDim2.new(6, 0, 6, 0)
+			bg.Adornee = block
+			bg.Parent = block
+			bg.AlwaysOnTop = false
+
+			local frame = Instance.new("Frame")
+			frame.Size = UDim2.new(1, 0, 1, 0)
+			frame.BackgroundTransparency = 0.3
+			frame.BackgroundColor3 = catColor
+			frame.Parent = bg
+
+			Instance.new("UICorner", frame).CornerRadius = UDim.new(0.1, 0)
+
+			local numLabel = Instance.new("TextLabel")
+			numLabel.Size = UDim2.new(1, 0, 0.2, 0)
+			numLabel.Position = UDim2.new(0, 0, 0.02, 0)
+			numLabel.BackgroundTransparency = 1
+			numLabel.Text = tostring(elem.number)
+			numLabel.TextColor3 = Color3.new(0,0,0)
+			numLabel.TextScaled = true
+			numLabel.Font = Enum.Font.Gotham
+			numLabel.Parent = frame
+
+			local symLabel = Instance.new("TextLabel")
+			symLabel.Size = UDim2.new(1, 0, 0.45, 0)
+			symLabel.Position = UDim2.new(0, 0, 0.22, 0)
+			symLabel.BackgroundTransparency = 1
+			symLabel.Text = elem.symbol
+			symLabel.TextColor3 = Color3.new(0,0,0)
+			symLabel.TextScaled = true
+			symLabel.Font = Enum.Font.GothamBold
+			symLabel.Parent = frame
+
+			local nameLabel = Instance.new("TextLabel")
+			nameLabel.Size = UDim2.new(1, 0, 0.2, 0)
+			nameLabel.Position = UDim2.new(0, 0, 0.7, 0)
+			nameLabel.BackgroundTransparency = 1
+			nameLabel.Text = elem.name
+			nameLabel.TextColor3 = Color3.new(0,0,0)
+			nameLabel.TextScaled = true
+			nameLabel.Font = Enum.Font.Gotham
+			nameLabel.Parent = frame
+
+			-- Click detector for element info
+			local cd = Instance.new("ClickDetector")
+			cd.MaxActivationDistance = 30
+			cd.Parent = block
+
+			-- Store element data as attributes
+			block:SetAttribute("ElementIndex", elemIdx)
+			block:SetAttribute("IsElement", true)
+		end
+	end
+
+	-- Notable heavy elements display (separate row)
+	local heavyStart = 37 -- index in GameData.Elements
+	for i = heavyStart, #GameData.Elements do
+		local elem = GameData.Elements[i]
+		local catColor = GameData.CategoryColors[elem.category] or Color3.fromRGB(180,180,180)
+		local col = i - heavyStart
+		local pos = Vector3.new(
+			startX + col * (blockSize + gap) * 2,
+			4 + (blockSize / 2),
+			startZ + 5 * (blockSize + gap)
+		)
+
+		local block = makePart({
+			Size = Vector3.new(blockSize, blockSize, blockSize),
+			Position = pos,
+			Color = catColor,
+			Material = Enum.Material.Neon,
+			Name = "Element_" .. elem.symbol,
+			Parent = labFolder,
+		})
+
+		makeText(block, elem.symbol .. "\n" .. elem.name, 6, nil, Color3.new(0,0,0))
+
+		local cd = Instance.new("ClickDetector")
+		cd.MaxActivationDistance = 30
+		cd.Parent = block
+		block:SetAttribute("ElementIndex", i)
+		block:SetAttribute("IsElement", true)
+	end
+
+	-- Quiz podium
+	local quizPodium = makePart({
+		Size = Vector3.new(10, 6, 10),
+		Position = Vector3.new(-60, 3, -90),
+		Color = Color3.fromRGB(0, 150, 255),
+		Material = Enum.Material.Neon,
+		Name = "LabQuizPodium",
+		Parent = labFolder,
+	})
+	makeText(quizPodium, "ELEMENT QUIZ\n(Touch to start!)", 10, nil, Color3.new(1,1,1))
+	quizPodium:SetAttribute("IsQuizStart", true)
+	quizPodium:SetAttribute("QuizType", "elements")
+	quizPodium.CanCollide = false
+	quizPodium.Transparency = 0.3
+
+	-- Return portal
+	makeTouchPortal(
+		Vector3.new(-60, 5, -65),
+		Color3.fromRGB(255, 255, 100),
+		GameConfig.HubSpawn,
+		"Return to Hub"
+	)
+end
+
+---------------------------------------------------------------------------
+-- PELOPONNESIAN WAR MUSEUM
+---------------------------------------------------------------------------
+function WorldBuilder.BuildWarMuseum()
+	local warFolder = Instance.new("Folder")
+	warFolder.Name = "WarMuseum"
+	warFolder.Parent = workspace
+
+	-- Museum floor
+	makePart({
+		Size = Vector3.new(160, 2, 200),
+		Position = Vector3.new(60, 0, -150),
+		Color = Color3.fromRGB(180, 160, 140),
+		Material = Enum.Material.Slate,
+		Name = "MuseumFloor",
+		Parent = warFolder,
+	})
+
+	-- Greek-style columns along the sides
+	for i = 0, 7 do
+		for _, side in ipairs({-1, 1}) do
+			local col = makePart({
+				Size = Vector3.new(4, 25, 4),
+				Position = Vector3.new(60 + side * 35, 12, -80 - i * 22),
+				Color = Color3.fromRGB(240, 235, 220),
+				Material = Enum.Material.Marble,
+				Name = "MuseumColumn",
+				Parent = warFolder,
+			})
+			-- Column top
+			makePart({
+				Size = Vector3.new(6, 2, 6),
+				Position = Vector3.new(60 + side * 35, 25, -80 - i * 22),
+				Color = Color3.fromRGB(240, 235, 220),
+				Material = Enum.Material.Marble,
+				Name = "ColumnCap",
+				Parent = warFolder,
+			})
+		end
+	end
+
+	-- Title
+	local museumTitle = makePart({
+		Size = Vector3.new(50, 8, 2),
+		Position = Vector3.new(60, 20, -78),
+		Color = Color3.fromRGB(139, 69, 19),
+		Material = Enum.Material.Wood,
+		Name = "MuseumTitle",
+		Parent = warFolder,
+	})
+	makeText(museumTitle, "THE PELOPONNESIAN WAR\n431-404 BC", 22, nil, GameConfig.Colors.Gold)
+
+	-- History exhibit panels (walk-through timeline)
+	for i, chapter in ipairs(GameData.WarChapters) do
+		local zPos = -90 - (i - 1) * 22
+
+		-- Exhibit panel (large info board)
+		local panel = makePart({
+			Size = Vector3.new(25, 15, 1),
+			Position = Vector3.new(60, 10, zPos),
+			Color = Color3.fromRGB(60, 50, 40),
+			Material = Enum.Material.Wood,
+			Name = "WarPanel_" .. i,
+			Parent = warFolder,
+		})
+
+		-- Panel content
+		local bg = Instance.new("BillboardGui")
+		bg.Size = UDim2.new(20, 0, 12, 0)
+		bg.Adornee = panel
+		bg.Parent = panel
+		bg.AlwaysOnTop = false
+
+		local frame = Instance.new("Frame")
+		frame.Size = UDim2.new(1, 0, 1, 0)
+		frame.BackgroundColor3 = Color3.fromRGB(40, 35, 30)
+		frame.BackgroundTransparency = 0.1
+		frame.Parent = bg
+		Instance.new("UICorner", frame).CornerRadius = UDim.new(0.02, 0)
+
+		-- Chapter number
+		local chapNum = Instance.new("TextLabel")
+		chapNum.Size = UDim2.new(0.15, 0, 0.15, 0)
+		chapNum.Position = UDim2.new(0.02, 0, 0.02, 0)
+		chapNum.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+		chapNum.Text = "CH " .. i
+		chapNum.TextColor3 = Color3.new(1,1,1)
+		chapNum.TextScaled = true
+		chapNum.Font = Enum.Font.GothamBold
+		chapNum.Parent = frame
+		Instance.new("UICorner", chapNum).CornerRadius = UDim.new(0.2, 0)
+
+		-- Title
+		local titleLabel = Instance.new("TextLabel")
+		titleLabel.Size = UDim2.new(0.78, 0, 0.15, 0)
+		titleLabel.Position = UDim2.new(0.19, 0, 0.02, 0)
+		titleLabel.BackgroundTransparency = 1
+		titleLabel.Text = chapter.title .. "  (" .. chapter.year .. ")"
+		titleLabel.TextColor3 = GameConfig.Colors.Gold
+		titleLabel.TextScaled = true
+		titleLabel.Font = Enum.Font.GothamBold
+		titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+		titleLabel.Parent = frame
+
+		-- Body text
+		local bodyLabel = Instance.new("TextLabel")
+		bodyLabel.Size = UDim2.new(0.96, 0, 0.72, 0)
+		bodyLabel.Position = UDim2.new(0.02, 0, 0.2, 0)
+		bodyLabel.BackgroundTransparency = 1
+		bodyLabel.Text = chapter.text
+		bodyLabel.TextColor3 = Color3.new(1,1,1)
+		bodyLabel.TextScaled = true
+		bodyLabel.TextWrapped = true
+		bodyLabel.Font = Enum.Font.Gotham
+		bodyLabel.TextXAlignment = Enum.TextXAlignment.Left
+		bodyLabel.TextYAlignment = Enum.TextYAlignment.Top
+		bodyLabel.Parent = frame
+
+		-- Click to read aloud / get points
+		local cd = Instance.new("ClickDetector")
+		cd.MaxActivationDistance = 25
+		cd.Parent = panel
+		panel:SetAttribute("IsWarPanel", true)
+		panel:SetAttribute("ChapterIndex", i)
+
+		-- Floor marker
+		makePart({
+			Size = Vector3.new(8, 0.2, 8),
+			Position = Vector3.new(60, 1.2, zPos + 5),
+			Color = Color3.fromRGB(200, 50, 50),
+			Material = Enum.Material.Neon,
+			Name = "FloorMarker_" .. i,
+			Transparency = 0.5,
+			Parent = warFolder,
+		})
+	end
+
+	-- Athens vs Sparta decorative statues
+	-- Athens (left side)
+	local athensBase = makePart({
+		Size = Vector3.new(8, 3, 8),
+		Position = Vector3.new(30, 2, -85),
+		Color = Color3.fromRGB(200, 200, 220),
+		Material = Enum.Material.Marble,
+		Name = "AthensStatueBase",
+		Parent = warFolder,
+	})
+	local athensBody = makePart({
+		Size = Vector3.new(4, 10, 4),
+		Position = Vector3.new(30, 9, -85),
+		Color = Color3.fromRGB(220, 220, 240),
+		Material = Enum.Material.Marble,
+		Name = "AthensStatue",
+		Parent = warFolder,
+	})
+	makeText(athensBody, "ATHENS\nDemocracy & Navy", 8, nil, Color3.fromRGB(100, 150, 255))
+
+	-- Sparta (right side)
+	local spartaBase = makePart({
+		Size = Vector3.new(8, 3, 8),
+		Position = Vector3.new(90, 2, -85),
+		Color = Color3.fromRGB(200, 180, 180),
+		Material = Enum.Material.Marble,
+		Name = "SpartaStatueBase",
+		Parent = warFolder,
+	})
+	local spartaBody = makePart({
+		Size = Vector3.new(4, 10, 4),
+		Position = Vector3.new(90, 9, -85),
+		Color = Color3.fromRGB(220, 200, 200),
+		Material = Enum.Material.Marble,
+		Name = "SpartaStatue",
+		Parent = warFolder,
+	})
+	makeText(spartaBody, "SPARTA\nMilitary & Discipline", 8, nil, Color3.fromRGB(255, 80, 80))
+
+	-- War quiz podium
+	local warQuiz = makePart({
+		Size = Vector3.new(10, 6, 10),
+		Position = Vector3.new(60, 3, -270),
+		Color = Color3.fromRGB(200, 50, 50),
+		Material = Enum.Material.Neon,
+		Name = "WarQuizPodium",
+		Parent = warFolder,
+	})
+	makeText(warQuiz, "WAR HISTORY QUIZ\n(Touch to start!)", 10, nil, Color3.new(1,1,1))
+	warQuiz:SetAttribute("IsQuizStart", true)
+	warQuiz:SetAttribute("QuizType", "war")
+	warQuiz.CanCollide = false
+	warQuiz.Transparency = 0.3
+
+	-- Return portal
+	makeTouchPortal(
+		Vector3.new(60, 5, -70),
+		Color3.fromRGB(255, 255, 100),
+		GameConfig.HubSpawn,
+		"Return to Hub"
+	)
+end
+
+---------------------------------------------------------------------------
+-- GINGERBREAD TRAIL
+---------------------------------------------------------------------------
+function WorldBuilder.BuildGingerbreadTrail()
+	local gingerFolder = Instance.new("Folder")
+	gingerFolder.Name = "GingerbreadTrail"
+	gingerFolder.Parent = workspace
+
+	-- Ground (cookie-colored)
+	makePart({
+		Size = Vector3.new(80, 2, 300),
+		Position = Vector3.new(0, 0, -250),
+		Color = Color3.fromRGB(210, 170, 120),
+		Material = Enum.Material.Sand,
+		Name = "GingerFloor",
+		Parent = gingerFolder,
+	})
+
+	-- Title
+	local gingerTitle = makePart({
+		Size = Vector3.new(30, 6, 2),
+		Position = Vector3.new(0, 12, -110),
+		Color = Color3.fromRGB(180, 100, 40),
+		Material = Enum.Material.Wood,
+		Name = "GingerTitle",
+		Parent = gingerFolder,
+	})
+	makeText(gingerTitle, "THE GINGERBREAD TRAIL", 18, nil, Color3.new(1,1,1))
+
+	-- Candy cane decorations along the path
+	for i = 0, 14 do
+		for _, side in ipairs({-1, 1}) do
+			local cane = makePart({
+				Size = Vector3.new(2, 12, 2),
+				Position = Vector3.new(side * 30, 6, -120 - i * 18),
+				Color = (i % 2 == 0) and Color3.fromRGB(255, 50, 50) or Color3.fromRGB(255, 255, 255),
+				Material = Enum.Material.SmoothPlastic,
+				Name = "CandyCane",
+				Parent = gingerFolder,
+				Shape = Enum.PartType.Cylinder,
+			})
+			-- Top ball
+			makePart({
+				Size = Vector3.new(3, 3, 3),
+				Position = Vector3.new(side * 30, 13, -120 - i * 18),
+				Color = (i % 2 == 0) and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(255, 50, 50),
+				Material = Enum.Material.SmoothPlastic,
+				Name = "CandyTop",
+				Parent = gingerFolder,
+				Shape = Enum.PartType.Ball,
+			})
+		end
+	end
+
+	-- Story panels and obstacles for each chapter
+	for i, chapter in ipairs(GameData.GingerbreadChapters) do
+		local zPos = -130 - (i - 1) * 55
+
+		-- Story panel
+		local storyPanel = makePart({
+			Size = Vector3.new(20, 12, 1),
+			Position = Vector3.new(-25, 8, zPos),
+			Color = Color3.fromRGB(139, 90, 43),
+			Material = Enum.Material.Wood,
+			Name = "StoryPanel_" .. i,
+			Parent = gingerFolder,
+		})
+
+		local bg = Instance.new("BillboardGui")
+		bg.Size = UDim2.new(16, 0, 10, 0)
+		bg.Adornee = storyPanel
+		bg.Parent = storyPanel
+
+		local frame = Instance.new("Frame")
+		frame.Size = UDim2.new(1, 0, 1, 0)
+		frame.BackgroundColor3 = Color3.fromRGB(80, 50, 20)
+		frame.BackgroundTransparency = 0.1
+		frame.Parent = bg
+		Instance.new("UICorner", frame).CornerRadius = UDim.new(0.05, 0)
+
+		local titleL = Instance.new("TextLabel")
+		titleL.Size = UDim2.new(0.96, 0, 0.18, 0)
+		titleL.Position = UDim2.new(0.02, 0, 0.02, 0)
+		titleL.BackgroundTransparency = 1
+		titleL.Text = "Chapter " .. i .. ": " .. chapter.title
+		titleL.TextColor3 = GameConfig.Colors.Gold
+		titleL.TextScaled = true
+		titleL.Font = Enum.Font.GothamBold
+		titleL.Parent = frame
+
+		local bodyL = Instance.new("TextLabel")
+		bodyL.Size = UDim2.new(0.96, 0, 0.6, 0)
+		bodyL.Position = UDim2.new(0.02, 0, 0.22, 0)
+		bodyL.BackgroundTransparency = 1
+		bodyL.Text = chapter.text
+		bodyL.TextColor3 = Color3.new(1,1,1)
+		bodyL.TextScaled = true
+		bodyL.TextWrapped = true
+		bodyL.Font = Enum.Font.Gotham
+		bodyL.TextXAlignment = Enum.TextXAlignment.Left
+		bodyL.TextYAlignment = Enum.TextYAlignment.Top
+		bodyL.Parent = frame
+
+		local obstL = Instance.new("TextLabel")
+		obstL.Size = UDim2.new(0.96, 0, 0.15, 0)
+		obstL.Position = UDim2.new(0.02, 0, 0.83, 0)
+		obstL.BackgroundTransparency = 1
+		obstL.Text = "CHALLENGE: " .. chapter.obstacle
+		obstL.TextColor3 = Color3.fromRGB(255, 200, 100)
+		obstL.TextScaled = true
+		obstL.Font = Enum.Font.GothamBold
+		obstL.Parent = frame
+
+		storyPanel:SetAttribute("IsGingerPanel", true)
+		storyPanel:SetAttribute("ChapterIndex", i)
+
+		local cd = Instance.new("ClickDetector")
+		cd.MaxActivationDistance = 25
+		cd.Parent = storyPanel
+
+		-- OBSTACLE COURSE for each chapter
+		local obstacleZ = zPos - 10
+
+		if i == 1 then
+			-- Oven Escape: steam vent platforms to jump over
+			for j = 0, 4 do
+				-- Safe platform
+				makePart({
+					Size = Vector3.new(8, 2, 6),
+					Position = Vector3.new(j * 10 - 20, 1.5 + j * 2, obstacleZ),
+					Color = Color3.fromRGB(200, 100, 50),
+					Material = Enum.Material.Brick,
+					Name = "OvenPlatform_" .. j,
+					Parent = gingerFolder,
+				})
+				-- Steam vent (kill brick)
+				if j < 4 then
+					local vent = makePart({
+						Size = Vector3.new(4, 4, 6),
+						Position = Vector3.new(j * 10 - 15, 2, obstacleZ),
+						Color = Color3.fromRGB(255, 100, 0),
+						Material = Enum.Material.Neon,
+						Name = "SteamVent_" .. j,
+						Parent = gingerFolder,
+						Transparency = 0.4,
+						CanCollide = false,
+					})
+					vent:SetAttribute("IsDamageZone", true)
+				end
+			end
+
+		elseif i == 2 then
+			-- Kitchen Run: dodge obstacles
+			for j = 0, 5 do
+				local obstacle = makePart({
+					Size = Vector3.new(6, 6, 6),
+					Position = Vector3.new(((j % 2 == 0) and -10 or 10), 4, obstacleZ - j * 6),
+					Color = Color3.fromRGB(200, 180, 150),
+					Material = Enum.Material.Wood,
+					Name = "RollingPin_" .. j,
+					Parent = gingerFolder,
+					Shape = Enum.PartType.Cylinder,
+				})
+			end
+
+		elseif i == 3 then
+			-- Farm Dash: zigzag between fences
+			for j = 0, 4 do
+				makePart({
+					Size = Vector3.new(20, 5, 1),
+					Position = Vector3.new(((j % 2 == 0) and -5 or 5), 3, obstacleZ - j * 8),
+					Color = Color3.fromRGB(139, 90, 43),
+					Material = Enum.Material.Wood,
+					Name = "Fence_" .. j,
+					Parent = gingerFolder,
+				})
+				-- Gap to run through
+			end
+			-- Farm animals (simple block representations)
+			local animalColors = {
+				Color3.fromRGB(150, 100, 50), -- cow
+				Color3.fromRGB(180, 140, 100), -- horse
+			}
+			for j, col in ipairs(animalColors) do
+				makePart({
+					Size = Vector3.new(5, 4, 8),
+					Position = Vector3.new(20 * (j == 1 and -1 or 1), 3, obstacleZ - 15),
+					Color = col,
+					Material = Enum.Material.SmoothPlastic,
+					Name = j == 1 and "Cow" or "Horse",
+					Parent = gingerFolder,
+				})
+			end
+
+		elseif i == 4 then
+			-- River Crossing: lily pad platforms
+			-- Water
+			local water = makePart({
+				Size = Vector3.new(60, 1, 30),
+				Position = Vector3.new(0, 0, obstacleZ - 15),
+				Color = Color3.fromRGB(50, 100, 200),
+				Material = Enum.Material.Glass,
+				Name = "River",
+				Parent = gingerFolder,
+				CanCollide = false,
+			})
+			water:SetAttribute("IsDamageZone", true)
+
+			-- Lily pads
+			local lilyPositions = {
+				Vector3.new(-15, 2, obstacleZ - 5),
+				Vector3.new(-5, 2, obstacleZ - 12),
+				Vector3.new(8, 2, obstacleZ - 8),
+				Vector3.new(15, 2, obstacleZ - 18),
+				Vector3.new(5, 2, obstacleZ - 24),
+				Vector3.new(-8, 2, obstacleZ - 28),
+			}
+			for j, pos in ipairs(lilyPositions) do
+				makePart({
+					Size = Vector3.new(6, 1, 6),
+					Position = pos,
+					Color = Color3.fromRGB(50, 180, 50),
+					Material = Enum.Material.Grass,
+					Name = "LilyPad_" .. j,
+					Parent = gingerFolder,
+					Shape = Enum.PartType.Cylinder,
+				})
+			end
+
+			-- Fox at the end
+			local fox = makePart({
+				Size = Vector3.new(4, 5, 8),
+				Position = Vector3.new(0, 3.5, obstacleZ - 35),
+				Color = Color3.fromRGB(220, 130, 50),
+				Material = Enum.Material.SmoothPlastic,
+				Name = "TheFox",
+				Parent = gingerFolder,
+			})
+			makeText(fox, "THE FOX", 6, nil, Color3.fromRGB(255, 80, 0))
+		end
+	end
+
+	-- Gingerbread quiz at the end
+	local gingerQuiz = makePart({
+		Size = Vector3.new(10, 6, 10),
+		Position = Vector3.new(0, 3, -400),
+		Color = Color3.fromRGB(180, 120, 60),
+		Material = Enum.Material.Neon,
+		Name = "GingerQuizPodium",
+		Parent = gingerFolder,
+	})
+	makeText(gingerQuiz, "GINGERBREAD QUIZ\n(Touch to start!)", 10, nil, Color3.new(1,1,1))
+	gingerQuiz:SetAttribute("IsQuizStart", true)
+	gingerQuiz:SetAttribute("QuizType", "gingerbread")
+	gingerQuiz.CanCollide = false
+	gingerQuiz.Transparency = 0.3
+
+	-- Build a giant gingerbread man decoration at the start
+	-- Body
+	makePart({
+		Size = Vector3.new(12, 16, 4),
+		Position = Vector3.new(25, 10, -120),
+		Color = Color3.fromRGB(180, 120, 60),
+		Material = Enum.Material.SmoothPlastic,
+		Name = "GingerBody",
+		Parent = gingerFolder,
+	})
+	-- Head
+	makePart({
+		Size = Vector3.new(8, 8, 4),
+		Position = Vector3.new(25, 22, -120),
+		Color = Color3.fromRGB(180, 120, 60),
+		Material = Enum.Material.SmoothPlastic,
+		Name = "GingerHead",
+		Parent = gingerFolder,
+		Shape = Enum.PartType.Ball,
+	})
+	-- Eyes (raisins)
+	makePart({
+		Size = Vector3.new(1.5, 1.5, 1.5),
+		Position = Vector3.new(23, 23, -118),
+		Color = Color3.fromRGB(40, 20, 10),
+		Material = Enum.Material.SmoothPlastic,
+		Name = "GingerEyeL",
+		Parent = gingerFolder,
+		Shape = Enum.PartType.Ball,
+	})
+	makePart({
+		Size = Vector3.new(1.5, 1.5, 1.5),
+		Position = Vector3.new(27, 23, -118),
+		Color = Color3.fromRGB(40, 20, 10),
+		Material = Enum.Material.SmoothPlastic,
+		Name = "GingerEyeR",
+		Parent = gingerFolder,
+		Shape = Enum.PartType.Ball,
+	})
+	-- Icing buttons
+	for j = 0, 2 do
+		makePart({
+			Size = Vector3.new(2, 2, 2),
+			Position = Vector3.new(25, 14 - j * 4, -118),
+			Color = Color3.fromRGB(255, 255, 255),
+			Material = Enum.Material.SmoothPlastic,
+			Name = "IcingButton_" .. j,
+			Parent = gingerFolder,
+			Shape = Enum.PartType.Ball,
+		})
+	end
+
+	-- Return portal
+	makeTouchPortal(
+		Vector3.new(0, 5, -105),
+		Color3.fromRGB(255, 255, 100),
+		GameConfig.HubSpawn,
+		"Return to Hub"
+	)
+end
+
+---------------------------------------------------------------------------
+-- BUILD ALL
+---------------------------------------------------------------------------
+function WorldBuilder.BuildAll()
+	WorldBuilder.BuildHub()
+	WorldBuilder.BuildLab()
+	WorldBuilder.BuildWarMuseum()
+	WorldBuilder.BuildGingerbreadTrail()
+end
+
+return WorldBuilder]]></ProtectedString>
+			</Properties>
+		</Item>
+		<Item class="Script" referent="RBX5B">
+			<Properties>
+				<string name="Name">MainServer</string>
+				<bool name="Disabled">false</bool>
+				<Content name="LinkedSource"><null></null></Content>
+				<ProtectedString name="Source"><![CDATA[-- MainServer: Core server-side game logic
+-- Place in ServerScriptService as a Script named "MainServer"
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local GameData = require(ReplicatedStorage:WaitForChild("GameData"))
+local GameConfig = require(ReplicatedStorage:WaitForChild("GameConfig"))
+local WorldBuilder = require(ServerScriptService:WaitForChild("WorldBuilder"))
+
+---------------------------------------------------------------------------
+-- CREATE REMOTE EVENTS
+---------------------------------------------------------------------------
+local function createRemote(className, name)
+	local r = Instance.new(className)
+	r.Name = name
+	r.Parent = ReplicatedStorage
+	return r
+end
+
+local ShowElementInfo   = createRemote("RemoteEvent", "ShowElementInfo")
+local StartQuiz         = createRemote("RemoteEvent", "StartQuiz")
+local SubmitAnswer      = createRemote("RemoteEvent", "SubmitAnswer")
+local QuizResult        = createRemote("RemoteEvent", "QuizResult")
+local QuizQuestion      = createRemote("RemoteEvent", "QuizQuestion")
+local QuizEnd           = createRemote("RemoteEvent", "QuizEnd")
+local UpdateScore       = createRemote("RemoteEvent", "UpdateScore")
+local TeleportPlayer    = createRemote("RemoteEvent", "TeleportPlayer")
+local ShowChapterInfo   = createRemote("RemoteEvent", "ShowChapterInfo")
+local ShowNotification  = createRemote("RemoteEvent", "ShowNotification")
+
+---------------------------------------------------------------------------
+-- PLAYER DATA
+---------------------------------------------------------------------------
+local playerData = {} -- [player] = {score, quizState, readChapters, etc.}
+
+local function initPlayerData(player)
+	playerData[player] = {
+		score = 0,
+		currentQuiz = nil,       -- {type, questionIndex, questions}
+		readWarChapters = {},
+		readGingerChapters = {},
+		viewedElements = {},
+	}
+end
+
+local function addScore(player, amount)
+	if playerData[player] then
+		playerData[player].score = playerData[player].score + amount
+		UpdateScore:FireClient(player, playerData[player].score)
+	end
+end
+
+---------------------------------------------------------------------------
+-- BUILD THE WORLD
+---------------------------------------------------------------------------
+WorldBuilder.BuildAll()
+print("[ElementQuest] World built successfully!")
+
+---------------------------------------------------------------------------
+-- PORTAL TELEPORTATION
+---------------------------------------------------------------------------
+local function setupPortals()
+	for _, obj in ipairs(workspace:GetDescendants()) do
+		if obj:IsA("BasePart") and obj:GetAttribute("IsPortal") then
+			obj.Touched:Connect(function(hit)
+				local player = Players:GetPlayerFromCharacter(hit.Parent)
+				if player and player.Character then
+					local destX = obj:GetAttribute("DestX")
+					local destY = obj:GetAttribute("DestY")
+					local destZ = obj:GetAttribute("DestZ")
+					local dest = Vector3.new(destX, destY, destZ)
+
+					local hrp = player.Character:FindFirstChild("HumanoidRootPart")
+					if hrp then
+						-- Debounce: prevent rapid teleports
+						if not obj:GetAttribute("_cooldown_" .. player.UserId) then
+							obj:SetAttribute("_cooldown_" .. player.UserId, true)
+							hrp.CFrame = CFrame.new(dest)
+							ShowNotification:FireClient(player, "Teleported to " .. obj.Name:gsub("Portal_", ""))
+							task.delay(2, function()
+								obj:SetAttribute("_cooldown_" .. player.UserId, nil)
+							end)
+						end
+					end
+				end
+			end)
+		end
+	end
+end
+
+---------------------------------------------------------------------------
+-- ELEMENT CLICK HANDLING
+---------------------------------------------------------------------------
+local function setupElementClicks()
+	for _, obj in ipairs(workspace:GetDescendants()) do
+		if obj:IsA("BasePart") and obj:GetAttribute("IsElement") then
+			local cd = obj:FindFirstChildOfClass("ClickDetector")
+			if cd then
+				cd.MouseClick:Connect(function(player)
+					local idx = obj:GetAttribute("ElementIndex")
+					local elem = GameData.Elements[idx]
+					if elem and playerData[player] then
+						ShowElementInfo:FireClient(player, {
+							number = elem.number,
+							symbol = elem.symbol,
+							name = elem.name,
+							category = elem.category,
+							fact = elem.fact,
+						})
+						-- Award points for first view
+						if not playerData[player].viewedElements[idx] then
+							playerData[player].viewedElements[idx] = true
+							addScore(player, 2)
+							ShowNotification:FireClient(player, "+2 pts: Discovered " .. elem.name .. "!")
+						end
+					end
+				end)
+			end
+		end
+	end
+end
+
+---------------------------------------------------------------------------
+-- WAR PANEL CLICK HANDLING
+---------------------------------------------------------------------------
+local function setupWarPanels()
+	for _, obj in ipairs(workspace:GetDescendants()) do
+		if obj:IsA("BasePart") and obj:GetAttribute("IsWarPanel") then
+			local cd = obj:FindFirstChildOfClass("ClickDetector")
+			if cd then
+				cd.MouseClick:Connect(function(player)
+					local idx = obj:GetAttribute("ChapterIndex")
+					if playerData[player] and not playerData[player].readWarChapters[idx] then
+						playerData[player].readWarChapters[idx] = true
+						addScore(player, GameConfig.ChapterReadPoints)
+						ShowNotification:FireClient(player, "+" .. GameConfig.ChapterReadPoints .. " pts: Read War Chapter " .. idx)
+					end
+					ShowChapterInfo:FireClient(player, {
+						type = "war",
+						chapter = GameData.WarChapters[idx],
+						index = idx,
+					})
+				end)
+			end
+		end
+	end
+end
+
+---------------------------------------------------------------------------
+-- GINGERBREAD PANEL CLICK HANDLING
+---------------------------------------------------------------------------
+local function setupGingerPanels()
+	for _, obj in ipairs(workspace:GetDescendants()) do
+		if obj:IsA("BasePart") and obj:GetAttribute("IsGingerPanel") then
+			local cd = obj:FindFirstChildOfClass("ClickDetector")
+			if cd then
+				cd.MouseClick:Connect(function(player)
+					local idx = obj:GetAttribute("ChapterIndex")
+					if playerData[player] and not playerData[player].readGingerChapters[idx] then
+						playerData[player].readGingerChapters[idx] = true
+						addScore(player, GameConfig.ChapterReadPoints)
+						ShowNotification:FireClient(player, "+" .. GameConfig.ChapterReadPoints .. " pts: Read Gingerbread Chapter " .. idx)
+					end
+					ShowChapterInfo:FireClient(player, {
+						type = "gingerbread",
+						chapter = GameData.GingerbreadChapters[idx],
+						index = idx,
+					})
+				end)
+			end
+		end
+	end
+end
+
+---------------------------------------------------------------------------
+-- DAMAGE ZONES (steam vents, river, etc.)
+---------------------------------------------------------------------------
+local function setupDamageZones()
+	for _, obj in ipairs(workspace:GetDescendants()) do
+		if obj:IsA("BasePart") and obj:GetAttribute("IsDamageZone") then
+			obj.Touched:Connect(function(hit)
+				local player = Players:GetPlayerFromCharacter(hit.Parent)
+				if player and player.Character then
+					local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+					if humanoid and humanoid.Health > 0 then
+						humanoid:TakeDamage(20)
+						ShowNotification:FireClient(player, "Ouch! Watch out!")
+					end
+				end
+			end)
+		end
+	end
+end
+
+---------------------------------------------------------------------------
+-- QUIZ SYSTEM
+---------------------------------------------------------------------------
+local function setupQuizPodiums()
+	for _, obj in ipairs(workspace:GetDescendants()) do
+		if obj:IsA("BasePart") and obj:GetAttribute("IsQuizStart") then
+			obj.Touched:Connect(function(hit)
+				local player = Players:GetPlayerFromCharacter(hit.Parent)
+				if player and playerData[player] then
+					-- Debounce
+					if not obj:GetAttribute("_quizcool_" .. player.UserId) then
+						obj:SetAttribute("_quizcool_" .. player.UserId, true)
+
+						local quizType = obj:GetAttribute("QuizType")
+						local questions
+						if quizType == "elements" then
+							questions = GameData.ElementQuizzes
+						elseif quizType == "war" then
+							questions = GameData.WarQuizzes
+						elseif quizType == "gingerbread" then
+							questions = GameData.GingerbreadQuizzes
+						end
+
+						if questions then
+							-- Shuffle and pick 5 questions
+							local shuffled = {}
+							for i, q in ipairs(questions) do
+								shuffled[i] = q
+							end
+							for i = #shuffled, 2, -1 do
+								local j = math.random(1, i)
+								shuffled[i], shuffled[j] = shuffled[j], shuffled[i]
+							end
+							local selected = {}
+							for i = 1, math.min(5, #shuffled) do
+								table.insert(selected, shuffled[i])
+							end
+
+							playerData[player].currentQuiz = {
+								type = quizType,
+								questions = selected,
+								questionIndex = 1,
+								correct = 0,
+								total = #selected,
+							}
+
+							-- Send first question
+							StartQuiz:FireClient(player, {
+								type = quizType,
+								totalQuestions = #selected,
+							})
+							QuizQuestion:FireClient(player, {
+								questionNum = 1,
+								totalQuestions = #selected,
+								question = selected[1].q,
+								choices = selected[1].choices,
+							})
+						end
+
+						task.delay(3, function()
+							obj:SetAttribute("_quizcool_" .. player.UserId, nil)
+						end)
+					end
+				end
+			end)
+		end
+	end
+end
+
+-- Handle quiz answer submissions
+SubmitAnswer.OnServerEvent:Connect(function(player, answerIndex)
+	local data = playerData[player]
+	if not data or not data.currentQuiz then return end
+
+	local quiz = data.currentQuiz
+	local currentQ = quiz.questions[quiz.questionIndex]
+	local isCorrect = (answerIndex == currentQ.answer)
+
+	if isCorrect then
+		quiz.correct = quiz.correct + 1
+		addScore(player, GameConfig.QuizCorrectPoints)
+	end
+
+	QuizResult:FireClient(player, {
+		correct = isCorrect,
+		correctAnswer = currentQ.answer,
+		correctText = currentQ.choices[currentQ.answer],
+	})
+
+	-- Next question or end quiz
+	task.delay(1.5, function()
+		quiz.questionIndex = quiz.questionIndex + 1
+		if quiz.questionIndex <= quiz.total then
+			local nextQ = quiz.questions[quiz.questionIndex]
+			QuizQuestion:FireClient(player, {
+				questionNum = quiz.questionIndex,
+				totalQuestions = quiz.total,
+				question = nextQ.q,
+				choices = nextQ.choices,
+			})
+		else
+			-- Quiz complete
+			local bonus = quiz.correct * 5
+			addScore(player, bonus)
+			QuizEnd:FireClient(player, {
+				correct = quiz.correct,
+				total = quiz.total,
+				bonusPoints = bonus,
+				totalScore = data.score,
+			})
+			data.currentQuiz = nil
+		end
+	end)
+end)
+
+---------------------------------------------------------------------------
+-- PLAYER CONNECTIONS
+---------------------------------------------------------------------------
+Players.PlayerAdded:Connect(function(player)
+	initPlayerData(player)
+	player.CharacterAdded:Connect(function(char)
+		task.delay(1, function()
+			UpdateScore:FireClient(player, playerData[player].score)
+		end)
+	end)
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+	playerData[player] = nil
+end)
+
+---------------------------------------------------------------------------
+-- INITIALIZE EVERYTHING
+---------------------------------------------------------------------------
+task.defer(function()
+	setupPortals()
+	setupElementClicks()
+	setupWarPanels()
+	setupGingerPanels()
+	setupDamageZones()
+	setupQuizPodiums()
+	print("[ElementQuest] All systems initialized!")
+end)]]></ProtectedString>
+			</Properties>
+		</Item>
+	</Item>
+	<Item class="ServerStorage" referent="RBX6">
+		<Properties>
+			<string name="Name">ServerStorage</string>
+		</Properties>
+	</Item>
+	<Item class="StarterGui" referent="RBX7">
+		<Properties>
+			<string name="Name">StarterGui</string>
+		</Properties>
+		<Item class="LocalScript" referent="RBX7A">
+			<Properties>
+				<string name="Name">MainGUI</string>
+				<bool name="Disabled">false</bool>
+				<Content name="LinkedSource"><null></null></Content>
+				<ProtectedString name="Source"><![CDATA[-- MainGUI: Client-side GUI system for all game interfaces
+-- Place in StarterGui as a LocalScript named "MainGUI"
+-- IMPORTANT: Also place a ScreenGui named "GameGUI" in StarterGui first
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Wait for remotes
+local ShowElementInfo  = ReplicatedStorage:WaitForChild("ShowElementInfo")
+local StartQuiz        = ReplicatedStorage:WaitForChild("StartQuiz")
+local SubmitAnswer     = ReplicatedStorage:WaitForChild("SubmitAnswer")
+local QuizResult       = ReplicatedStorage:WaitForChild("QuizResult")
+local QuizQuestion     = ReplicatedStorage:WaitForChild("QuizQuestion")
+local QuizEnd          = ReplicatedStorage:WaitForChild("QuizEnd")
+local UpdateScore      = ReplicatedStorage:WaitForChild("UpdateScore")
+local ShowChapterInfo  = ReplicatedStorage:WaitForChild("ShowChapterInfo")
+local ShowNotification = ReplicatedStorage:WaitForChild("ShowNotification")
+
+---------------------------------------------------------------------------
+-- CREATE THE SCREEN GUI
+---------------------------------------------------------------------------
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "ElementQuestGUI"
+screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.Parent = playerGui
+
+---------------------------------------------------------------------------
+-- UTILITY
+---------------------------------------------------------------------------
+local function tweenIn(frame, duration)
+	frame.Visible = true
+	frame.BackgroundTransparency = 1
+	local tween = TweenService:Create(frame, TweenInfo.new(duration or 0.3), {BackgroundTransparency = 0.1})
+	tween:Play()
+	-- Also tween children
+	for _, child in ipairs(frame:GetDescendants()) do
+		if child:IsA("TextLabel") or child:IsA("TextButton") then
+			child.TextTransparency = 1
+			TweenService:Create(child, TweenInfo.new(duration or 0.3), {TextTransparency = 0}):Play()
+		end
+	end
+end
+
+local function tweenOut(frame, duration)
+	local tween = TweenService:Create(frame, TweenInfo.new(duration or 0.2), {BackgroundTransparency = 1})
+	tween:Play()
+	for _, child in ipairs(frame:GetDescendants()) do
+		if child:IsA("TextLabel") or child:IsA("TextButton") then
+			TweenService:Create(child, TweenInfo.new(duration or 0.2), {TextTransparency = 1}):Play()
+		end
+	end
+	task.delay(duration or 0.2, function()
+		frame.Visible = false
+	end)
+end
+
+local function makeRound(parent, radius)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, radius or 12)
+	c.Parent = parent
+	return c
+end
+
+---------------------------------------------------------------------------
+-- HUD (Score display, top bar)
+---------------------------------------------------------------------------
+local hudFrame = Instance.new("Frame")
+hudFrame.Name = "HUD"
+hudFrame.Size = UDim2.new(0, 300, 0, 50)
+hudFrame.Position = UDim2.new(0.5, -150, 0, 10)
+hudFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
+hudFrame.BackgroundTransparency = 0.3
+hudFrame.Parent = screenGui
+makeRound(hudFrame, 16)
+
+local scoreIcon = Instance.new("TextLabel")
+scoreIcon.Size = UDim2.new(0, 40, 1, 0)
+scoreIcon.Position = UDim2.new(0, 5, 0, 0)
+scoreIcon.BackgroundTransparency = 1
+scoreIcon.Text = "\226\152\133"
+scoreIcon.TextColor3 = Color3.fromRGB(255, 215, 0)
+scoreIcon.TextScaled = true
+scoreIcon.Font = Enum.Font.GothamBold
+scoreIcon.Parent = hudFrame
+
+local scoreLabel = Instance.new("TextLabel")
+scoreLabel.Name = "ScoreLabel"
+scoreLabel.Size = UDim2.new(0, 250, 1, 0)
+scoreLabel.Position = UDim2.new(0, 45, 0, 0)
+scoreLabel.BackgroundTransparency = 1
+scoreLabel.Text = "Knowledge Points: 0"
+scoreLabel.TextColor3 = Color3.new(1, 1, 1)
+scoreLabel.TextScaled = true
+scoreLabel.Font = Enum.Font.GothamBold
+scoreLabel.TextXAlignment = Enum.TextXAlignment.Left
+scoreLabel.Parent = hudFrame
+
+-- Game title mini
+local titleMini = Instance.new("TextLabel")
+titleMini.Size = UDim2.new(0, 200, 0, 25)
+titleMini.Position = UDim2.new(0.5, -100, 0, 65)
+titleMini.BackgroundTransparency = 1
+titleMini.Text = "Element Quest: History & Tales Academy"
+titleMini.TextColor3 = Color3.fromRGB(200, 200, 200)
+titleMini.TextScaled = true
+titleMini.Font = Enum.Font.Gotham
+titleMini.Parent = screenGui
+
+---------------------------------------------------------------------------
+-- NOTIFICATION SYSTEM
+---------------------------------------------------------------------------
+local notifContainer = Instance.new("Frame")
+notifContainer.Name = "NotifContainer"
+notifContainer.Size = UDim2.new(0, 350, 0, 200)
+notifContainer.Position = UDim2.new(1, -360, 0, 10)
+notifContainer.BackgroundTransparency = 1
+notifContainer.Parent = screenGui
+
+local notifLayout = Instance.new("UIListLayout")
+notifLayout.SortOrder = Enum.SortOrder.LayoutOrder
+notifLayout.Padding = UDim.new(0, 5)
+notifLayout.Parent = notifContainer
+
+local function showNotification(text)
+	local notif = Instance.new("Frame")
+	notif.Size = UDim2.new(1, 0, 0, 35)
+	notif.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+	notif.BackgroundTransparency = 0.2
+	notif.Parent = notifContainer
+	makeRound(notif, 8)
+
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(1, -10, 1, 0)
+	label.Position = UDim2.new(0, 5, 0, 0)
+	label.BackgroundTransparency = 1
+	label.Text = text
+	label.TextColor3 = Color3.fromRGB(255, 215, 0)
+	label.TextScaled = true
+	label.Font = Enum.Font.GothamBold
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.Parent = notif
+
+	task.delay(3, function()
+		tweenOut(notif, 0.5)
+		task.delay(0.6, function()
+			notif:Destroy()
+		end)
+	end)
+end
+
+---------------------------------------------------------------------------
+-- ELEMENT INFO POPUP
+---------------------------------------------------------------------------
+local elementPopup = Instance.new("Frame")
+elementPopup.Name = "ElementPopup"
+elementPopup.Size = UDim2.new(0, 400, 0, 300)
+elementPopup.Position = UDim2.new(0.5, -200, 0.5, -150)
+elementPopup.BackgroundColor3 = Color3.fromRGB(20, 25, 40)
+elementPopup.BackgroundTransparency = 0.05
+elementPopup.Visible = false
+elementPopup.Parent = screenGui
+makeRound(elementPopup, 16)
+
+-- Border glow
+local elemStroke = Instance.new("UIStroke")
+elemStroke.Color = Color3.fromRGB(0, 200, 255)
+elemStroke.Thickness = 2
+elemStroke.Parent = elementPopup
+
+local elemNumber = Instance.new("TextLabel")
+elemNumber.Name = "ElemNumber"
+elemNumber.Size = UDim2.new(0, 60, 0, 40)
+elemNumber.Position = UDim2.new(0, 20, 0, 15)
+elemNumber.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+elemNumber.Text = "1"
+elemNumber.TextColor3 = Color3.new(1,1,1)
+elemNumber.TextScaled = true
+elemNumber.Font = Enum.Font.GothamBold
+elemNumber.Parent = elementPopup
+makeRound(elemNumber, 8)
+
+local elemSymbol = Instance.new("TextLabel")
+elemSymbol.Name = "ElemSymbol"
+elemSymbol.Size = UDim2.new(0, 120, 0, 80)
+elemSymbol.Position = UDim2.new(0.5, -60, 0, 10)
+elemSymbol.BackgroundTransparency = 1
+elemSymbol.Text = "H"
+elemSymbol.TextColor3 = Color3.new(1,1,1)
+elemSymbol.TextScaled = true
+elemSymbol.Font = Enum.Font.GothamBold
+elemSymbol.Parent = elementPopup
+
+local elemName = Instance.new("TextLabel")
+elemName.Name = "ElemName"
+elemName.Size = UDim2.new(1, -40, 0, 35)
+elemName.Position = UDim2.new(0, 20, 0, 95)
+elemName.BackgroundTransparency = 1
+elemName.Text = "Hydrogen"
+elemName.TextColor3 = Color3.fromRGB(100, 200, 255)
+elemName.TextScaled = true
+elemName.Font = Enum.Font.GothamBold
+elemName.Parent = elementPopup
+
+local elemCategory = Instance.new("TextLabel")
+elemCategory.Name = "ElemCategory"
+elemCategory.Size = UDim2.new(1, -40, 0, 25)
+elemCategory.Position = UDim2.new(0, 20, 0, 130)
+elemCategory.BackgroundTransparency = 1
+elemCategory.Text = "Category: Nonmetal"
+elemCategory.TextColor3 = Color3.fromRGB(180, 180, 200)
+elemCategory.TextScaled = true
+elemCategory.Font = Enum.Font.Gotham
+elemCategory.TextXAlignment = Enum.TextXAlignment.Left
+elemCategory.Parent = elementPopup
+
+local elemFact = Instance.new("TextLabel")
+elemFact.Name = "ElemFact"
+elemFact.Size = UDim2.new(1, -40, 0, 70)
+elemFact.Position = UDim2.new(0, 20, 0, 165)
+elemFact.BackgroundTransparency = 1
+elemFact.Text = "Fun fact here"
+elemFact.TextColor3 = Color3.new(1,1,1)
+elemFact.TextScaled = true
+elemFact.TextWrapped = true
+elemFact.Font = Enum.Font.Gotham
+elemFact.TextXAlignment = Enum.TextXAlignment.Left
+elemFact.TextYAlignment = Enum.TextYAlignment.Top
+elemFact.Parent = elementPopup
+
+local elemClose = Instance.new("TextButton")
+elemClose.Name = "CloseBtn"
+elemClose.Size = UDim2.new(0, 120, 0, 35)
+elemClose.Position = UDim2.new(0.5, -60, 1, -50)
+elemClose.BackgroundColor3 = Color3.fromRGB(60, 60, 80)
+elemClose.Text = "Close"
+elemClose.TextColor3 = Color3.new(1,1,1)
+elemClose.TextScaled = true
+elemClose.Font = Enum.Font.GothamBold
+elemClose.Parent = elementPopup
+makeRound(elemClose, 8)
+
+elemClose.MouseButton1Click:Connect(function()
+	tweenOut(elementPopup)
+end)
+
+---------------------------------------------------------------------------
+-- CHAPTER INFO POPUP (War / Gingerbread)
+---------------------------------------------------------------------------
+local chapterPopup = Instance.new("Frame")
+chapterPopup.Name = "ChapterPopup"
+chapterPopup.Size = UDim2.new(0, 500, 0, 350)
+chapterPopup.Position = UDim2.new(0.5, -250, 0.5, -175)
+chapterPopup.BackgroundColor3 = Color3.fromRGB(30, 25, 20)
+chapterPopup.BackgroundTransparency = 0.05
+chapterPopup.Visible = false
+chapterPopup.Parent = screenGui
+makeRound(chapterPopup, 16)
+
+local chapStroke = Instance.new("UIStroke")
+chapStroke.Color = Color3.fromRGB(200, 170, 80)
+chapStroke.Thickness = 2
+chapStroke.Parent = chapterPopup
+
+local chapTitle = Instance.new("TextLabel")
+chapTitle.Name = "ChapTitle"
+chapTitle.Size = UDim2.new(1, -40, 0, 40)
+chapTitle.Position = UDim2.new(0, 20, 0, 15)
+chapTitle.BackgroundTransparency = 1
+chapTitle.Text = "Chapter Title"
+chapTitle.TextColor3 = Color3.fromRGB(255, 215, 0)
+chapTitle.TextScaled = true
+chapTitle.Font = Enum.Font.GothamBold
+chapTitle.TextXAlignment = Enum.TextXAlignment.Left
+chapTitle.Parent = chapterPopup
+
+local chapBody = Instance.new("TextLabel")
+chapBody.Name = "ChapBody"
+chapBody.Size = UDim2.new(1, -40, 0, 220)
+chapBody.Position = UDim2.new(0, 20, 0, 65)
+chapBody.BackgroundTransparency = 1
+chapBody.Text = "Chapter body text..."
+chapBody.TextColor3 = Color3.new(1,1,1)
+chapBody.TextScaled = true
+chapBody.TextWrapped = true
+chapBody.Font = Enum.Font.Gotham
+chapBody.TextXAlignment = Enum.TextXAlignment.Left
+chapBody.TextYAlignment = Enum.TextYAlignment.Top
+chapBody.Parent = chapterPopup
+
+local chapClose = Instance.new("TextButton")
+chapClose.Size = UDim2.new(0, 120, 0, 35)
+chapClose.Position = UDim2.new(0.5, -60, 1, -50)
+chapClose.BackgroundColor3 = Color3.fromRGB(80, 60, 30)
+chapClose.Text = "Close"
+chapClose.TextColor3 = Color3.new(1,1,1)
+chapClose.TextScaled = true
+chapClose.Font = Enum.Font.GothamBold
+chapClose.Parent = chapterPopup
+makeRound(chapClose, 8)
+
+chapClose.MouseButton1Click:Connect(function()
+	tweenOut(chapterPopup)
+end)
+
+---------------------------------------------------------------------------
+-- QUIZ INTERFACE
+---------------------------------------------------------------------------
+local quizFrame = Instance.new("Frame")
+quizFrame.Name = "QuizFrame"
+quizFrame.Size = UDim2.new(0, 500, 0, 400)
+quizFrame.Position = UDim2.new(0.5, -250, 0.5, -200)
+quizFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 35)
+quizFrame.BackgroundTransparency = 0.05
+quizFrame.Visible = false
+quizFrame.Parent = screenGui
+makeRound(quizFrame, 16)
+
+local quizStroke = Instance.new("UIStroke")
+quizStroke.Color = Color3.fromRGB(255, 200, 0)
+quizStroke.Thickness = 2
+quizStroke.Parent = quizFrame
+
+local quizHeader = Instance.new("TextLabel")
+quizHeader.Name = "QuizHeader"
+quizHeader.Size = UDim2.new(1, -20, 0, 35)
+quizHeader.Position = UDim2.new(0, 10, 0, 10)
+quizHeader.BackgroundTransparency = 1
+quizHeader.Text = "QUIZ - Question 1/5"
+quizHeader.TextColor3 = Color3.fromRGB(255, 215, 0)
+quizHeader.TextScaled = true
+quizHeader.Font = Enum.Font.GothamBold
+quizHeader.Parent = quizFrame
+
+local quizQuestion = Instance.new("TextLabel")
+quizQuestion.Name = "QuizQuestion"
+quizQuestion.Size = UDim2.new(1, -40, 0, 80)
+quizQuestion.Position = UDim2.new(0, 20, 0, 50)
+quizQuestion.BackgroundTransparency = 1
+quizQuestion.Text = "Question text here?"
+quizQuestion.TextColor3 = Color3.new(1,1,1)
+quizQuestion.TextScaled = true
+quizQuestion.TextWrapped = true
+quizQuestion.Font = Enum.Font.Gotham
+quizQuestion.Parent = quizFrame
+
+-- Answer buttons
+local answerButtons = {}
+for i = 1, 4 do
+	local btn = Instance.new("TextButton")
+	btn.Name = "Answer" .. i
+	btn.Size = UDim2.new(0.9, 0, 0, 50)
+	btn.Position = UDim2.new(0.05, 0, 0, 140 + (i - 1) * 60)
+	btn.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+	btn.Text = "Answer " .. i
+	btn.TextColor3 = Color3.new(1,1,1)
+	btn.TextScaled = true
+	btn.Font = Enum.Font.GothamBold
+	btn.Parent = quizFrame
+	makeRound(btn, 10)
+
+	local btnStroke = Instance.new("UIStroke")
+	btnStroke.Color = Color3.fromRGB(80, 80, 120)
+	btnStroke.Thickness = 1
+	btnStroke.Parent = btn
+
+	btn.MouseButton1Click:Connect(function()
+		-- Disable all buttons
+		for _, b in ipairs(answerButtons) do
+			b.Active = false
+		end
+		SubmitAnswer:FireServer(i)
+	end)
+
+	btn.MouseEnter:Connect(function()
+		if btn.Active then
+			TweenService:Create(btn, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(70, 70, 100)}):Play()
+		end
+	end)
+	btn.MouseLeave:Connect(function()
+		if btn.Active then
+			TweenService:Create(btn, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(50, 50, 70)}):Play()
+		end
+	end)
+
+	answerButtons[i] = btn
+end
+
+-- Quiz result overlay
+local resultLabel = Instance.new("TextLabel")
+resultLabel.Name = "ResultLabel"
+resultLabel.Size = UDim2.new(1, 0, 0, 40)
+resultLabel.Position = UDim2.new(0, 0, 1, -45)
+resultLabel.BackgroundTransparency = 1
+resultLabel.Text = ""
+resultLabel.TextColor3 = Color3.fromRGB(80, 255, 80)
+resultLabel.TextScaled = true
+resultLabel.Font = Enum.Font.GothamBold
+resultLabel.Parent = quizFrame
+
+---------------------------------------------------------------------------
+-- QUIZ END SCREEN
+---------------------------------------------------------------------------
+local quizEndFrame = Instance.new("Frame")
+quizEndFrame.Name = "QuizEndFrame"
+quizEndFrame.Size = UDim2.new(0, 400, 0, 280)
+quizEndFrame.Position = UDim2.new(0.5, -200, 0.5, -140)
+quizEndFrame.BackgroundColor3 = Color3.fromRGB(20, 30, 20)
+quizEndFrame.BackgroundTransparency = 0.05
+quizEndFrame.Visible = false
+quizEndFrame.Parent = screenGui
+makeRound(quizEndFrame, 16)
+
+local endStroke = Instance.new("UIStroke")
+endStroke.Color = Color3.fromRGB(80, 255, 80)
+endStroke.Thickness = 2
+endStroke.Parent = quizEndFrame
+
+local endTitle = Instance.new("TextLabel")
+endTitle.Size = UDim2.new(1, -20, 0, 40)
+endTitle.Position = UDim2.new(0, 10, 0, 15)
+endTitle.BackgroundTransparency = 1
+endTitle.Text = "QUIZ COMPLETE!"
+endTitle.TextColor3 = Color3.fromRGB(255, 215, 0)
+endTitle.TextScaled = true
+endTitle.Font = Enum.Font.GothamBold
+endTitle.Parent = quizEndFrame
+
+local endScore = Instance.new("TextLabel")
+endScore.Name = "EndScore"
+endScore.Size = UDim2.new(1, -20, 0, 120)
+endScore.Position = UDim2.new(0, 10, 0, 60)
+endScore.BackgroundTransparency = 1
+endScore.Text = "Score details"
+endScore.TextColor3 = Color3.new(1,1,1)
+endScore.TextScaled = true
+endScore.TextWrapped = true
+endScore.Font = Enum.Font.Gotham
+endScore.Parent = quizEndFrame
+
+local endClose = Instance.new("TextButton")
+endClose.Size = UDim2.new(0, 150, 0, 40)
+endClose.Position = UDim2.new(0.5, -75, 1, -55)
+endClose.BackgroundColor3 = Color3.fromRGB(50, 100, 50)
+endClose.Text = "Continue"
+endClose.TextColor3 = Color3.new(1,1,1)
+endClose.TextScaled = true
+endClose.Font = Enum.Font.GothamBold
+endClose.Parent = quizEndFrame
+makeRound(endClose, 10)
+
+endClose.MouseButton1Click:Connect(function()
+	tweenOut(quizEndFrame)
+end)
+
+---------------------------------------------------------------------------
+-- WELCOME SCREEN
+---------------------------------------------------------------------------
+local welcomeFrame = Instance.new("Frame")
+welcomeFrame.Name = "WelcomeScreen"
+welcomeFrame.Size = UDim2.new(1, 0, 1, 0)
+welcomeFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 20)
+welcomeFrame.BackgroundTransparency = 0
+welcomeFrame.Parent = screenGui
+welcomeFrame.ZIndex = 10
+
+local welcomeTitle = Instance.new("TextLabel")
+welcomeTitle.Size = UDim2.new(0.8, 0, 0, 80)
+welcomeTitle.Position = UDim2.new(0.1, 0, 0.15, 0)
+welcomeTitle.BackgroundTransparency = 1
+welcomeTitle.Text = "ELEMENT QUEST"
+welcomeTitle.TextColor3 = Color3.fromRGB(255, 215, 0)
+welcomeTitle.TextScaled = true
+welcomeTitle.Font = Enum.Font.GothamBold
+welcomeTitle.ZIndex = 11
+welcomeTitle.Parent = welcomeFrame
+
+local welcomeSub = Instance.new("TextLabel")
+welcomeSub.Size = UDim2.new(0.8, 0, 0, 40)
+welcomeSub.Position = UDim2.new(0.1, 0, 0.28, 0)
+welcomeSub.BackgroundTransparency = 1
+welcomeSub.Text = "History & Tales Academy"
+welcomeSub.TextColor3 = Color3.fromRGB(180, 180, 220)
+welcomeSub.TextScaled = true
+welcomeSub.Font = Enum.Font.Gotham
+welcomeSub.ZIndex = 11
+welcomeSub.Parent = welcomeFrame
+
+local welcomeDesc = Instance.new("TextLabel")
+welcomeDesc.Size = UDim2.new(0.7, 0, 0, 150)
+welcomeDesc.Position = UDim2.new(0.15, 0, 0.38, 0)
+welcomeDesc.BackgroundTransparency = 1
+welcomeDesc.Text = "Explore three amazing zones:\n\n"
+	.. "Periodic Table Lab - Discover all the elements!\n\n"
+	.. "Peloponnesian War Museum - Walk through ancient history!\n\n"
+	.. "Gingerbread Trail - Adventure through the classic tale!\n\n"
+	.. "Click elements, read exhibits, take quizzes, and earn Knowledge Points!"
+welcomeDesc.TextColor3 = Color3.new(1, 1, 1)
+welcomeDesc.TextScaled = true
+welcomeDesc.TextWrapped = true
+welcomeDesc.Font = Enum.Font.Gotham
+welcomeDesc.ZIndex = 11
+welcomeDesc.Parent = welcomeFrame
+
+local welcomeBtn = Instance.new("TextButton")
+welcomeBtn.Size = UDim2.new(0, 250, 0, 60)
+welcomeBtn.Position = UDim2.new(0.5, -125, 0.78, 0)
+welcomeBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+welcomeBtn.Text = "START EXPLORING!"
+welcomeBtn.TextColor3 = Color3.new(1, 1, 1)
+welcomeBtn.TextScaled = true
+welcomeBtn.Font = Enum.Font.GothamBold
+welcomeBtn.ZIndex = 11
+welcomeBtn.Parent = welcomeFrame
+makeRound(welcomeBtn, 14)
+
+welcomeBtn.MouseButton1Click:Connect(function()
+	TweenService:Create(welcomeFrame, TweenInfo.new(0.8), {BackgroundTransparency = 1}):Play()
+	for _, child in ipairs(welcomeFrame:GetDescendants()) do
+		if child:IsA("TextLabel") or child:IsA("TextButton") then
+			TweenService:Create(child, TweenInfo.new(0.6), {TextTransparency = 1}):Play()
+		end
+	end
+	task.delay(1, function()
+		welcomeFrame:Destroy()
+	end)
+end)
+
+---------------------------------------------------------------------------
+-- REMOTE EVENT HANDLERS
+---------------------------------------------------------------------------
+UpdateScore.OnClientEvent:Connect(function(score)
+	scoreLabel.Text = "Knowledge Points: " .. tostring(score)
+	-- Flash effect
+	local orig = scoreLabel.TextColor3
+	scoreLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
+	TweenService:Create(scoreLabel, TweenInfo.new(0.5), {TextColor3 = orig}):Play()
+end)
+
+ShowNotification.OnClientEvent:Connect(function(text)
+	showNotification(text)
+end)
+
+ShowElementInfo.OnClientEvent:Connect(function(data)
+	elemNumber.Text = tostring(data.number)
+	elemSymbol.Text = data.symbol
+	elemName.Text = data.name
+	elemCategory.Text = "Category: " .. data.category
+	elemFact.Text = data.fact
+	tweenIn(elementPopup)
+end)
+
+ShowChapterInfo.OnClientEvent:Connect(function(data)
+	local ch = data.chapter
+	if data.type == "war" then
+		chapTitle.Text = "Ch " .. data.index .. ": " .. ch.title .. " (" .. ch.year .. ")"
+		chapBody.Text = ch.text
+		chapStroke.Color = Color3.fromRGB(200, 50, 50)
+	else
+		chapTitle.Text = "Ch " .. data.index .. ": " .. ch.title
+		chapBody.Text = ch.text
+		chapStroke.Color = Color3.fromRGB(180, 120, 60)
+	end
+	tweenIn(chapterPopup)
+end)
+
+StartQuiz.OnClientEvent:Connect(function(data)
+	quizFrame.Visible = true
+	quizEndFrame.Visible = false
+	resultLabel.Text = ""
+
+	local typeNames = {
+		elements = "PERIODIC TABLE",
+		war = "PELOPONNESIAN WAR",
+		gingerbread = "GINGERBREAD MAN",
+	}
+	quizHeader.Text = (typeNames[data.type] or "QUIZ") .. " QUIZ"
+end)
+
+QuizQuestion.OnClientEvent:Connect(function(data)
+	quizFrame.Visible = true
+	quizHeader.Text = quizHeader.Text:gsub("Question .+", "") .. "Question " .. data.questionNum .. "/" .. data.totalQuestions
+	quizQuestion.Text = data.question
+	resultLabel.Text = ""
+
+	for i, btn in ipairs(answerButtons) do
+		btn.Text = data.choices[i] or ""
+		btn.Visible = (data.choices[i] ~= nil)
+		btn.Active = true
+		btn.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+	end
+end)
+
+QuizResult.OnClientEvent:Connect(function(data)
+	if data.correct then
+		resultLabel.Text = "CORRECT! +10 pts"
+		resultLabel.TextColor3 = Color3.fromRGB(80, 255, 80)
+	else
+		resultLabel.Text = "Wrong! Answer: " .. data.correctText
+		resultLabel.TextColor3 = Color3.fromRGB(255, 80, 80)
+	end
+
+	-- Highlight correct/wrong
+	for i, btn in ipairs(answerButtons) do
+		if i == data.correctAnswer then
+			btn.BackgroundColor3 = Color3.fromRGB(40, 160, 40)
+		elseif not data.correct then
+			-- Leave wrong answers dimmed
+			btn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+		end
+	end
+end)
+
+QuizEnd.OnClientEvent:Connect(function(data)
+	quizFrame.Visible = false
+
+	local grade = ""
+	local ratio = data.correct / data.total
+	if ratio == 1 then
+		grade = "PERFECT SCORE! A+"
+	elseif ratio >= 0.8 then
+		grade = "EXCELLENT! A"
+	elseif ratio >= 0.6 then
+		grade = "GOOD JOB! B"
+	elseif ratio >= 0.4 then
+		grade = "NOT BAD! C"
+	else
+		grade = "KEEP STUDYING! D"
+	end
+
+	endScore.Text = string.format(
+		"%s\n\nCorrect: %d / %d\nBonus Points: +%d\nTotal Score: %d",
+		grade, data.correct, data.total, data.bonusPoints, data.totalScore
+	)
+	tweenIn(quizEndFrame)
+end)
+
+print("[ElementQuest] GUI loaded for " .. player.Name)]]></ProtectedString>
+			</Properties>
+		</Item>
+	</Item>
+	<Item class="StarterPack" referent="RBX8">
+		<Properties>
+			<string name="Name">StarterPack</string>
+		</Properties>
+	</Item>
+	<Item class="StarterPlayer" referent="RBX9">
+		<Properties>
+			<string name="Name">StarterPlayer</string>
+		</Properties>
+	</Item>
+	<Item class="SoundService" referent="RBX10">
+		<Properties>
+			<string name="Name">SoundService</string>
+		</Properties>
+	</Item>
+</roblox>

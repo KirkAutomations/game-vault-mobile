@@ -1,0 +1,148 @@
+===========================================================================
+   ELEMENT QUEST: History & Tales Academy
+   Roblox Studio Setup Guide
+===========================================================================
+
+This game teaches three subjects:
+  1. The Periodic Table of Elements (interactive 3D table + quizzes)
+  2. The Peloponnesian War (walk-through museum with 8 chapters)
+  3. The Gingerbread Man (adventure trail with obstacle courses)
+
+Players explore a hub world, walk through portals to each zone,
+click on exhibits to learn, and take quizzes to earn Knowledge Points.
+
+===========================================================================
+STEP-BY-STEP SETUP IN ROBLOX STUDIO
+===========================================================================
+
+1. OPEN ROBLOX STUDIO
+   - Open Roblox Studio and create a new "Baseplate" project
+   - Delete the default Baseplate part from Workspace
+
+2. ADD MODULE SCRIPTS TO REPLICATEDSTORAGE
+   a. In the Explorer panel, right-click "ReplicatedStorage"
+   b. Insert > ModuleScript, rename it to "GameData"
+   c. Copy-paste the contents of:
+      ReplicatedStorage/GameData.lua
+   d. Insert another ModuleScript, rename it to "GameConfig"
+   e. Copy-paste the contents of:
+      ReplicatedStorage/GameConfig.lua
+
+3. ADD SERVER SCRIPTS TO SERVERSCRIPTSERVICE
+   a. Right-click "ServerScriptService"
+   b. Insert > ModuleScript, rename it to "WorldBuilder"
+   c. Copy-paste the contents of:
+      ServerScriptService/WorldBuilder.lua
+   d. Insert > Script (regular Script, NOT LocalScript), rename to "MainServer"
+   e. Copy-paste the contents of:
+      ServerScriptService/MainServer.lua
+
+4. ADD CLIENT GUI SCRIPT TO STARTERGUI
+   a. Right-click "StarterGui"
+   b. Insert > LocalScript, rename it to "MainGUI"
+   c. Copy-paste the contents of:
+      StarterGui/MainGUI.lua
+
+5. CONFIGURE GAME SETTINGS
+   a. In the Explorer, click on "Workspace"
+   b. In Properties, set:
+      - Gravity = 196.2 (default is fine)
+   c. Click on "StarterPlayer"
+   d. In Properties:
+      - CharacterWalkSpeed = 24 (slightly faster for exploring)
+      - CharacterJumpHeight = 8 (enough to clear obstacles)
+
+6. TEST THE GAME
+   a. Click the "Play" button (or press F5)
+   b. You should see:
+      - A welcome screen with game description
+      - A hub world with three glowing portals
+      - Score display at the top of screen
+   c. Walk into each portal to visit the zones
+
+===========================================================================
+FILE STRUCTURE
+===========================================================================
+
+ElementQuest/
+  ReplicatedStorage/
+    GameData.lua        -- All educational content (elements, war history,
+                           gingerbread story, quiz questions)
+    GameConfig.lua      -- Shared configuration constants
+
+  ServerScriptService/
+    WorldBuilder.lua    -- Builds the entire 3D world (ModuleScript)
+    MainServer.lua      -- Core server logic: portals, quizzes,
+                           scoring, click handlers (Script)
+
+  StarterGui/
+    MainGUI.lua         -- All client-side UI: HUD, popups, quiz
+                           interface, welcome screen (LocalScript)
+
+===========================================================================
+GAME FEATURES
+===========================================================================
+
+HUB WORLD:
+  - Central spawn area with columns and welcome sign
+  - 3 glowing portals leading to each zone
+  - "Return to Hub" portals in each zone
+
+PERIODIC TABLE LAB:
+  - 36+ element blocks arranged in periodic table layout
+  - Click any element to see: number, symbol, name, category, fun fact
+  - Earn 2 pts for discovering each element
+  - Quiz podium with 20 randomized questions (5 per quiz)
+  - Neon-lit science lab aesthetic
+
+PELOPONNESIAN WAR MUSEUM:
+  - 8 walk-through exhibit panels covering the entire war
+  - Greek marble columns and Athens/Sparta statues
+  - Chapters: Origins, Pericles, Archidamian War, Peace of Nicias,
+    Sicilian Expedition, Decelean War, Fall of Athens, Legacy
+  - Click panels for popup with full text, earn 5 pts per chapter
+  - 12 quiz questions
+
+GINGERBREAD TRAIL:
+  - 5-chapter adventure following the classic story
+  - Each chapter has a story panel AND an obstacle course:
+    Ch1: Oven Escape (jump over steam vents)
+    Ch2: Kitchen Run (dodge rolling pins)
+    Ch3: Farm Dash (zigzag through fences, pass cow & horse)
+    Ch4: River Crossing (jump on lily pads, avoid water)
+    Ch5: Final Quiz
+  - Giant gingerbread man decoration at the start
+  - Candy cane path decorations
+  - 8 quiz questions
+
+SCORING SYSTEM:
+  - +2 pts: Discovering a new element
+  - +5 pts: Reading a chapter exhibit
+  - +10 pts: Each correct quiz answer
+  - +5 bonus per correct answer at quiz end
+
+===========================================================================
+CUSTOMIZATION TIPS
+===========================================================================
+
+- Add more elements: Edit GameData.Elements in GameData.lua
+- Add more quiz questions: Edit the quiz arrays in GameData.lua
+- Change zone positions: Edit GameConfig.lua
+- Add sound effects: Add Sound objects to parts in WorldBuilder.lua
+- Add a leaderboard: Use DataStoreService in MainServer.lua
+- Change colors/themes: Edit GameConfig.Colors
+
+===========================================================================
+TROUBLESHOOTING
+===========================================================================
+
+- "Module not found" error: Make sure module names match exactly
+  (GameData, GameConfig, WorldBuilder) and they're ModuleScripts
+- No world appears: Make sure MainServer is a Script (not LocalScript)
+  in ServerScriptService
+- No GUI appears: Make sure MainGUI is a LocalScript in StarterGui
+- Portals don't work: They use .Touched events, make sure CanCollide
+  is false on portal parts (the script handles this)
+- Quiz doesn't start: Walk into the glowing quiz podiums (not click)
+
+===========================================================================
