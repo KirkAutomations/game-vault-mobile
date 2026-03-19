@@ -1,93 +1,189 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>All AI Games</title>
+<title>Game Vault Mobile</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { background: #1a1a2e; color: #fff; font-family: 'Segoe UI', sans-serif; padding: 20px; overflow-x: hidden; }
-  h1 { text-align: center; font-size: clamp(24px, 6vw, 36px); margin-bottom: 24px; color: #e94560; }
-  .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 12px; max-width: 1200px; margin: 0 auto; }
+  body {
+    background: #0f0f1a; color: #fff; font-family: 'Segoe UI', system-ui, sans-serif;
+    padding: 20px; overflow-x: hidden; min-height: 100vh;
+    background-image: radial-gradient(ellipse at top, #1a1a3e 0%, #0f0f1a 60%);
+  }
+  h1 {
+    text-align: center; font-size: clamp(26px, 7vw, 42px); margin-bottom: 8px;
+    color: #fff; letter-spacing: -0.5px;
+  }
+  .subtitle {
+    text-align: center; font-size: clamp(13px, 3.5vw, 16px); color: #666;
+    margin-bottom: 28px; font-weight: 400;
+  }
+  .games {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(160px, 100%), 1fr));
+    gap: 14px; max-width: 1200px; margin: 0 auto;
+  }
   .game-card {
-    background: #16213e; border-radius: 12px; padding: 24px 20px; text-align: center;
-    text-decoration: none; color: #fff; transition: transform 0.2s, background 0.2s;
-    border: 2px solid #0f3460;
-    min-height: 80px;
+    background: linear-gradient(145deg, #1a1a30, #12122a);
+    border-radius: 16px; padding: 20px 14px; text-align: center;
+    text-decoration: none; color: #fff;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid rgba(255,255,255,0.06);
+    min-height: 120px;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px;
     touch-action: manipulation;
-    -webkit-tap-highlight-color: rgba(233,69,96,0.3);
+    -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
   }
-  .game-card:hover, .game-card:active { transform: translateY(-4px); background: #0f3460; border-color: #e94560; }
-  .game-card h2 { font-size: clamp(16px, 4vw, 18px); margin-bottom: 6px; }
-  .game-card p { font-size: clamp(13px, 3vw, 14px); color: #aaa; }
-  @media (max-width: 480px) {
-    body { padding: 12px; }
-    .games { grid-template-columns: 1fr 1fr; gap: 10px; }
-    .game-card { padding: 18px 12px; min-height: 70px; }
+  .game-card:hover, .game-card:active {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 8px 24px rgba(233,69,96,0.2);
+    border-color: rgba(233,69,96,0.3);
   }
-  @media (max-width: 320px) {
-    .games { grid-template-columns: 1fr; }
+  .game-card .icon {
+    font-size: 40px; line-height: 1;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
   }
+  .game-card h2 {
+    font-size: clamp(13px, 3.5vw, 16px); font-weight: 600;
+    line-height: 1.2; margin: 0;
+  }
+  .game-card p {
+    font-size: clamp(11px, 2.5vw, 12px); color: #888;
+    margin: 0; line-height: 1.3;
+  }
+  .section-label {
+    max-width: 1200px; margin: 28px auto 12px;
+    font-size: 12px; text-transform: uppercase; letter-spacing: 2px;
+    color: #555; font-weight: 600;
+    padding-left: 4px;
+  }
+  .section-label:first-of-type { margin-top: 0; }
 
-/* === MOBILE-FRIENDLY ADDITIONS === */
-*, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { 
-  overflow-x: hidden; 
-  -webkit-tap-highlight-color: rgba(0,0,0,0.1);
-  touch-action: manipulation;
-}
-button, input, select, textarea, a, [onclick] {
-  min-height: 44px;
-  touch-action: manipulation;
-}
-button, .btn, [onclick] {
-  cursor: pointer;
-  -webkit-tap-highlight-color: rgba(0,0,0,0.1);
-}
-canvas {
-  touch-action: none;
-  -webkit-touch-callout: none;
-}
-@media (max-width: 768px) {
-  body { font-size: 14px; }
-  button, input, select, textarea { font-size: 16px; }
-}
-/* === END MOBILE ADDITIONS === */
+  @media (max-width: 480px) {
+    body { padding: 14px; }
+    .games { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .game-card { padding: 16px 10px; min-height: 110px; border-radius: 14px; }
+    .game-card .icon { font-size: 34px; }
+  }
+  @media (min-width: 481px) and (max-width: 768px) {
+    .games { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (min-width: 769px) {
+    .games { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  }
 </style>
 </head>
 <body>
-<h1>All AI Games</h1>
+
+<h1>🎮 Game Vault</h1>
+<p class="subtitle">Mobile Edition — tap to play</p>
+
+<div class="section-label">⚔️ Action & Adventure</div>
 <div class="games">
-  <a class="game-card" href="march13/index.html"><h2>Road Crosser</h2><p>Cross the road!</p></a>
-  <a class="game-card" href="fun%20game/index.html"><h2>Fun Game</h2><p>Fun game</p></a>
-  <a class="game-card" href="Zelda/game.html"><h2>Zelda</h2><p>Adventure</p></a>
-  <a class="game-card" href="dungeon-dash/index.html"><h2>Dungeon Dash</h2><p>Dungeon crawler</p></a>
-  <a class="game-card" href="division-quest/index.html"><h2>Division Quest</h2><p>Math game</p></a>
-  <a class="game-card" href="multiply/multiplication-game.html"><h2>Multiply</h2><p>Multiplication</p></a>
-  <a class="game-card" href="periodic%20table%20game/index.html"><h2>Periodic Table</h2><p>Chemistry</p></a>
-  <a class="game-card" href="Periodic%20table%202%20game/index.html"><h2>Periodic Table 2</h2><p>Chemistry</p></a>
-  <a class="game-card" href="cleopatra/index.html"><h2>Cleopatra</h2><p>History</p></a>
-  <a class="game-card" href="history%20of%20the%20pellopensian%20war%20game/index.html"><h2>Peloponnesian War</h2><p>History</p></a>
-  <a class="game-card" href="history%20of%20p%202/index.html"><h2>History of P 2</h2><p>History</p></a>
-  <a class="game-card" href="history%20of%20p%203/game.html"><h2>History of P 3</h2><p>History</p></a>
-  <a class="game-card" href="pete-the-cat/index.html"><h2>Pete the Cat</h2><p>Storybook</p></a>
-  <a class="game-card" href="magic-princess/index.html"><h2>Magic Princess</h2><p>Princess game</p></a>
-  <a class="game-card" href="princess-rocket/index.html"><h2>Princess Rocket</h2><p>Space princess</p></a>
-  <a class="game-card" href="princess%20dressup/index.html"><h2>Princess Dressup</h2><p>Dress up</p></a>
-  <a class="game-card" href="infinite-hug/index.html"><h2>Infinite Hug</h2><p>Hugs!</p></a>
-  <a class="game-card" href="weights/index.html"><h2>Weights</h2><p>Weight game</p></a>
-  <a class="game-card" href="aureliastoicgirl/index.html"><h2>Aurelia Stoic Girl</h2><p>Philosophy</p></a>
-  <a class="game-card" href="gorgias%20game/gorgias-game.html"><h2>Gorgias</h2><p>Philosophy</p></a>
-  <a class="game-card" href="feet%20and%20ankle%20modalities/index.html"><h2>Feet Modalities</h2><p>Feet game</p></a>
-  <a class="game-card" href="idle%2017k/idle.html"><h2>Idle 17k</h2><p>Idle clicker</p></a>
-  <a class="game-card" href="eie/index.html"><h2>EIE</h2><p>Game</p></a>
-  <a class="game-card" href="elemental%20realism/index.html"><h2>Elemental Realism</h2><p>Elements</p></a>
-  <a class="game-card" href="leonardogame/gridwars.html"><h2>Grid Wars</h2><p>Leonardo game</p></a>
-  <a class="game-card" href="leonardo2/gingerbread-game_main.html"><h2>Gingerbread</h2><p>Leonardo 2</p></a>
-  <a class="game-card" href="leonardo_dream/index.html"><h2>Leonardo Dream</h2><p>Dream game</p></a>
-  <a class="game-card" href="march13/clone-idle.html"><h2>Clone Idle</h2><p>Idle game</p></a>
+  <a class="game-card" href="Zelda/game.html">
+    <span class="icon">🗡️</span><h2>Zelda</h2><p>Adventure quest</p>
+  </a>
+  <a class="game-card" href="dungeon-dash/index.html">
+    <span class="icon">🏰</span><h2>Dungeon Dash</h2><p>Dungeon crawler</p>
+  </a>
+  <a class="game-card" href="march13/index.html">
+    <span class="icon">🐔</span><h2>Road Crosser</h2><p>Cross the road!</p>
+  </a>
+  <a class="game-card" href="fun%20game/index.html">
+    <span class="icon">🌌</span><h2>Cosmos</h2><p>Fun game</p>
+  </a>
+  <a class="game-card" href="leonardogame/gridwars.html">
+    <span class="icon">⚔️</span><h2>Grid Wars</h2><p>Strategy battles</p>
+  </a>
+  <a class="game-card" href="leonardo2/gingerbread-game_main.html">
+    <span class="icon">🍪</span><h2>Gingerbread</h2><p>Cookie adventure</p>
+  </a>
+  <a class="game-card" href="elemental%20realism/index.html">
+    <span class="icon">🔥</span><h2>Elemental Realism</h2><p>Master the elements</p>
+  </a>
+  <a class="game-card" href="elemental%20realism/index2.html">
+    <span class="icon">💨</span><h2>Elemental Realism 2</h2><p>Elements evolved</p>
+  </a>
 </div>
+
+<div class="section-label">📚 History & Philosophy</div>
+<div class="games">
+  <a class="game-card" href="cleopatra/index.html">
+    <span class="icon">👑</span><h2>Cleopatra</h2><p>Queen of the Nile</p>
+  </a>
+  <a class="game-card" href="history%20of%20the%20pellopensian%20war%20game/index.html">
+    <span class="icon">⚔️</span><h2>Peloponnesian War</h2><p>Sparta vs Athens</p>
+  </a>
+  <a class="game-card" href="history%20of%20p%202/index.html">
+    <span class="icon">🏛️</span><h2>Peloponnesian War II</h2><p>The war continues</p>
+  </a>
+  <a class="game-card" href="history%20of%20p%203/game.html">
+    <span class="icon">🏺</span><h2>Peloponnesian War III</h2><p>Final chapter</p>
+  </a>
+  <a class="game-card" href="gorgias%20game/gorgias-game.html">
+    <span class="icon">🦉</span><h2>Gorgias</h2><p>Platonic dialogue</p>
+  </a>
+  <a class="game-card" href="aureliastoicgirl/index.html">
+    <span class="icon">🏛️</span><h2>Aurelia Stoic Girl</h2><p>Stoic philosophy</p>
+  </a>
+</div>
+
+<div class="section-label">🧮 Math & Science</div>
+<div class="games">
+  <a class="game-card" href="division-quest/index.html">
+    <span class="icon">➗</span><h2>Division Quest</h2><p>Division mastery</p>
+  </a>
+  <a class="game-card" href="multiply/multiplication-game.html">
+    <span class="icon">✖️</span><h2>Multiply</h2><p>Times tables</p>
+  </a>
+  <a class="game-card" href="periodic%20table%20game/index.html">
+    <span class="icon">⚗️</span><h2>Periodic Table</h2><p>Element battles</p>
+  </a>
+  <a class="game-card" href="Periodic%20table%202%20game/index.html">
+    <span class="icon">🧪</span><h2>Periodic Table 2</h2><p>Advanced chemistry</p>
+  </a>
+  <a class="game-card" href="eie/index.html">
+    <span class="icon">⚡</span><h2>Efficiency</h2><p>Optimization game</p>
+  </a>
+</div>
+
+<div class="section-label">👸 Princess & Kids</div>
+<div class="games">
+  <a class="game-card" href="magic-princess/index.html">
+    <span class="icon">✨</span><h2>Magic Princess</h2><p>Sparkle & magic</p>
+  </a>
+  <a class="game-card" href="princess-rocket/index.html">
+    <span class="icon">🚀</span><h2>Princess Rocket</h2><p>Space adventure</p>
+  </a>
+  <a class="game-card" href="princess%20dressup/index.html">
+    <span class="icon">👗</span><h2>Princess Dressup</h2><p>Fashion fun</p>
+  </a>
+  <a class="game-card" href="pete-the-cat/index.html">
+    <span class="icon">🐱</span><h2>Pete the Cat</h2><p>Storybook adventure</p>
+  </a>
+  <a class="game-card" href="infinite-hug/index.html">
+    <span class="icon">🤗</span><h2>Infinite Hug</h2><p>Endless hugs!</p>
+  </a>
+</div>
+
+<div class="section-label">💪 Idle & Fitness</div>
+<div class="games">
+  <a class="game-card" href="idle%2017k/idle.html">
+    <span class="icon">💎</span><h2>Treasure Hunter</h2><p>Idle clicker</p>
+  </a>
+  <a class="game-card" href="march13/clone-idle.html">
+    <span class="icon">🧬</span><h2>Clone Factory</h2><p>Idle cloning</p>
+  </a>
+  <a class="game-card" href="weights/index.html">
+    <span class="icon">🏋️</span><h2>Iron Idle</h2><p>Lifting simulator</p>
+  </a>
+  <a class="game-card" href="feet%20and%20ankle%20modalities/index.html">
+    <span class="icon">🦶</span><h2>Ankle Rehab</h2><p>PT exercises</p>
+  </a>
+</div>
+
 </body>
 </html>
